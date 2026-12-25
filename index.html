@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ôn CCAR-F</title>
+<meta name="claude:search" content="App ôn thi chứng chỉ Claude Certified Architect Foundations (CCAR-F) theo 5 domain và 30 bài. Mỗi bài có tóm tắt, quy tắc chọn đáp án, câu kiểm tra nhanh và câu luyện tập kiểu đề thật; có chế độ thi bấm giờ, lịch sử điểm theo domain, sổ câu sai và danh sách nguồn ôn uy tín. Giao diện tối ưu cho điện thoại, cài được như PWA.">
+<meta name="theme-color" content="#06222e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--pink:#ff2e7e;--panel:light-dark(#f6fcfe,#0c3140);--line:light-dark(#9cc4d2,#2c5a6b);--mute:light-dark(#3b5a66,#9fc3d0);--ok:light-dark(#d9f5e6,#0f3d29);--okb:#1a9e5c;--no:light-dark(#ffe1ec,#45122a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0 0 .45em}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(22px,3.4vw,30px)}h3{font-size:19px}
+a{color:inherit}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+button.pri{background:var(--pink);border-color:var(--pink);color:#fff}
+.wrap{max-width:900px;margin:0 auto;padding:0 max(16px,4vw)}
+.mute{color:var(--mute)}.sm{font-size:14px}
+.card{background:var(--panel);border-radius:14px;padding:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--ink);color:var(--bg);padding:14px 0 16px}
+.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font:700 20px "Space Grotesk",sans-serif;text-decoration:none;color:var(--bg)}
+#cd{margin-left:auto;font-size:14px;text-align:end}
+#cd b{font:700 18px "Space Grotesk",sans-serif;color:var(--pink)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--ink);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60px;color:var(--bg);text-decoration:none;font-size:13px;font-weight:600;opacity:.7}
+nav.tabs a.on{opacity:1;color:var(--pink)}
+nav.tabs svg{width:22px;height:22px;margin-bottom:2px;fill:none;stroke:currentColor;stroke-width:2}
+</style>
+<header class="top"><div class="wrap">
+<a class="brand" href="#home">Ôn CCAR-F</a>
+<div id="cd"></div>
+</div></header>
+<nav class="tabs" aria-label="Điều hướng">
+<a href="#home" data-t="home"><svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>Học</a>
+<a href="#exam" data-t="exam"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M9 3h6"/></svg>Thi</a>
+<a href="#hist" data-t="hist"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Lịch sử</a>
+<a href="#refs" data-t="refs"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>Nguồn</a>
+</nav>
+
+<style>
+main{padding:22px 0 30px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:10px;align-items:center;font-size:14px}
+.trk{height:12px;border-radius:6px;background:light-dark(#cfe6ee,#123b4b);overflow:hidden;grid-column:1/-1}
+.trk i{display:block;height:100%;background:var(--line);border-radius:6px;transition:width .8s}
+.trk i.k{background:var(--pink)}
+.dom{margin-top:26px}
+.dom h2{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.dom h2 span{font:500 15px Inter,sans-serif;color:var(--mute)}
+.ls{display:grid;gap:8px}
+.li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--panel);text-decoration:none;min-height:56px}
+.li .n{font:700 15px "Space Grotesk",sans-serif;color:var(--mute);width:30px;flex:none}
+.li .t{flex:1}
+.li .s{font-size:13px;color:var(--mute);flex:none}
+.li.done .n{color:var(--okb)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stats .card{padding:12px}
+.big{font:700 30px "Space Grotesk",sans-serif;line-height:1}
+</style>
+<main><div class="wrap" id="v"><p class="mute">Đang tải nội dung…</p></div></main>
+
+<style>
+.kp{margin:0;padding-left:20px}.kp li{margin:6px 0}
+.rules{display:grid;gap:8px}
+.rule{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);gap:8px;align-items:center}
+.rule span{background:var(--panel);border-radius:10px;padding:10px 12px;font-size:15px}
+.rule span:last-child{background:var(--ink);color:var(--bg);font-weight:600}
+.rule svg{width:26px;height:26px;stroke:var(--pink);stroke-width:2.5;fill:none}
+.trap{border-left:4px solid var(--pink);padding:2px 0 2px 12px;margin:6px 0}
+.sec{margin-top:28px}
+.q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0}
+.q .tag{font-size:13px;color:var(--mute);margin-bottom:6px}
+.q .st{margin:0 0 10px;font-weight:600}
+.opt{display:flex;gap:10px;width:100%;text-align:start;margin:8px 0;padding:10px 12px;height:auto;border-color:var(--line);font-weight:400;line-height:1.45;align-items:flex-start}
+.opt b{flex:none;width:22px}
+.opt.sel{border-color:var(--ink);background:light-dark(#e6f4f9,#123b4b)}
+.opt.ok{border-color:var(--okb);background:var(--ok)}
+.opt.no{border-color:var(--pink);background:var(--no)}
+.ex{font-size:15px;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--bg)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.dg{margin-top:22px;background:var(--panel);border-radius:14px;padding:16px}
+.dg h2{font-size:20px}
+#lp .sv{overflow-x:auto}#lp svg{width:100%;min-width:560px;height:auto;display:block}
+#lp rect{fill:var(--bg);stroke:var(--line);stroke-width:2}
+#lp g.on rect{stroke:var(--pink);stroke-width:3}
+#lp text{fill:var(--ink);font:600 15px Inter,sans-serif}
+#lp text.s,#lp text.lb{font:400 12.5px Inter,sans-serif;fill:var(--mute)}
+#lp text.lb.on{fill:var(--pink);font-weight:600}
+#lp path.a{fill:none;stroke:var(--line);stroke-width:2.5;marker-end:url(#lm)}
+#lp path.a.on{stroke:var(--pink);stroke-width:3.5;marker-end:url(#lmp)}
+#lpt{font:700 18px "Space Grotesk",sans-serif;margin:10px 0 4px}
+.hist{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto;margin-top:8px}
+.msg{border-left:4px solid var(--line);padding:6px 10px;font-size:14px;background:var(--bg);border-radius:0 8px 8px 0}
+.msg b{display:block;font-size:12.5px;color:var(--mute)}.msg.new{border-color:var(--pink)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.flow span{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px}
+.flow span.h{background:var(--pink);color:#fff;font-weight:600}
+.flow i{font-style:normal;color:var(--pink);font-weight:700}
+.lay{display:grid;gap:8px}
+.lay div{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:4px 12px;background:var(--bg);border-radius:10px;padding:10px 12px;border-left:6px solid var(--line)}
+.lay div.t{border-color:var(--pink)}
+.lay code{font-weight:600}
+.hub svg{width:100%;max-width:420px;height:auto;display:block;margin:0 auto}
+.hub text{fill:var(--ink);font:600 14px Inter,sans-serif}.hub text.s{font:400 12px Inter,sans-serif;fill:var(--mute)}
+
+</style>
+
+<style>
+.ebar{position:sticky;top:0;z-index:4;background:var(--bg);padding:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:2px solid var(--line)}
+#tm{font:700 20px "Space Grotesk",sans-serif}
+#tm.low{color:var(--pink)}
+.nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin:14px 0}
+.nav button{min-height:40px;padding:0;font-size:14px;border-color:var(--line)}
+.nav button.a{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.nav button.f{border-color:var(--pink);border-width:3px}
+.nav button.c{outline:3px solid var(--pink)}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9;padding:16px}
+.dlg .card{max-width:420px;width:100%}
+.score{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:center}
+@media(max-width:600px){.score{grid-template-columns:minmax(0,1fr)}}
+.hi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;border-radius:12px;background:var(--panel);margin:8px 0;text-decoration:none}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600}
+.pill.p{background:var(--okb);color:#fff}.pill.f{background:var(--pink);color:#fff}
+.refg{margin-top:22px}
+.ctx{margin:12px 0 0;padding:10px 14px;border-radius:12px;border:2px dashed var(--line)}.ctx summary{cursor:pointer;font-weight:600;min-height:28px}.ctx p{margin:6px 0 0;font-size:15px}
+.ref{display:block;padding:12px 14px;border-radius:12px;background:var(--panel);margin:8px 0;text-decoration:none}
+.ref b{display:block}
+</style>
+
+<script>
+const LS=[],TS=[],PS=[];
+function L(id,d,t,en,k,r,tr){LS.push({id,d,t,en,k,r,tr})}
+function T(l,q,o,a,x){TS.push({id:'t'+l+'-'+TS.filter(z=>z.l===l).length,l,q,o,a,x})}
+function P(l,s,q,o,a,x){const n=PS.filter(z=>z.l===l).length;PS.push({id:'p'+l+'abcdef'[n],l,d:+l[0],s,q,o,a,x})}
+</script>
+<script src="d1.js"></script>
+<script src="d2.js"></script>
+<script src="d3.js"></script>
+<script src="d4.js"></script>
+<script src="d5.js"></script>
+<script>
+{
+const DOM={1:['Agentic Architecture & Orchestration',27],2:['Tool Design & MCP Integration',18],3:['Claude Code Configuration & Workflows',20],4:['Prompt Engineering & Structured Output',20],5:['Context Management & Reliability',15]};
+const SC={CS:'Customer Support Resolution Agent',CG:'Code Generation with Claude Code',MR:'Multi-Agent Research System',DP:'Developer Productivity with Claude',CI:'Claude Code for Continuous Integration',SE:'Structured Data Extraction'};
+const SCD={CS:'You are designing a customer support resolution agent built with the Claude Agent SDK. It handles returns, billing disputes and account issues through tools such as get_customer, lookup_order, process_refund and escalate_to_human. The business targets high first-contact resolution while following refund policy and escalating appropriately.',
+CG:'Your team uses Claude Code to generate, refactor and test code in a large existing repository. Developers rely on shared CLAUDE.md conventions, custom commands and skills, and they need Claude to explore unfamiliar code efficiently without losing context.',
+MR:'You are building a multi-agent research system: a coordinator delegates to search, document-analysis and synthesis subagents, then produces cited reports. Reports must be complete, traceable to sources and produced within cost and latency targets.',
+DP:'Your engineering organization uses Claude Code and the Agent SDK to speed up everyday developer work: exploring codebases, integrating internal tools through MCP, and automating repetitive tasks, while keeping configuration consistent across the team.',
+CI:'Your team runs Claude Code inside CI/CD pipelines to review pull requests, generate tests and post findings automatically. Output must be machine-readable, reviews must be trustworthy, and pipelines must run unattended.',
+SE:'You are building a pipeline that extracts structured data from invoices, contracts and forms with varied layouts. Output feeds downstream systems, so it must match a schema, avoid fabricated values and be validated before use.'};
+const EXAM_AT=new Date(2026,11,30,17,45);
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AR='<svg viewBox="0 0 26 26"><path d="M4 13h16M14 7l6 6-6 6"/></svg>';
+const byId=Object.fromEntries(PS.concat(TS).map(q=>[q.id,q]));
+
+/* ---------- lưu trữ: localStorage + db theo tài khoản ---------- */
+const KEY='ccarf-state-v1';
+let S={done:{},wrong:{},hist:[],ts:0};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
+let dbDoc=null,dbReady=false,saving=false,again=false;
+function merge(r){
+  const ids=new Set(S.hist.map(h=>h.id));
+  (r.hist||[]).forEach(h=>{if(!ids.has(h.id))S.hist.push(h)});
+  S.hist.sort((a,b)=>b.ts-a.ts);
+  Object.assign(S.done,r.done||{});
+  if((r.ts||0)>S.ts)S.wrong=Object.assign({},r.wrong||{});
+  S.ts=Math.max(S.ts,r.ts||0);
+}
+async function push(){
+  if(!dbDoc||!dbReady)return;
+  if(saving){again=true;return}
+  saving=true;
+  try{await dbDoc.set(JSON.parse(JSON.stringify({done:S.done,wrong:S.wrong,hist:S.hist.slice(0,30),ts:S.ts})))}catch(e){}
+  saving=false;if(again){again=false;push()}
+}
+function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push()}
+(async()=>{
+  try{
+    const db=await window.claude?.use?.('db');const user=await window.claude?.use?.('user');
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    dbDoc=db.doc('data/users/'+id+'/ccarf/state');
+    const snap=await dbDoc.get();
+    if(snap.exists)merge(JSON.parse(JSON.stringify(snap.data())));
+    if(!snap.metadata||snap.metadata.fromCache===false||snap.exists)dbReady=true;
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    route();
+    if(dbReady&&!snap.exists&&(S.hist.length||Object.keys(S.done).length))push();
+  }catch(e){}
+})();
+
+/* ---------- trộn đáp án cố định theo id ---------- */
+function perm(id,n){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function fixX(q){const p=perm(q.id,q.o.length);return esc(q.x).replace(/\b([A-D])\b/g,(m,c)=>{const k='ABCD'.indexOf(c);const pos=p.indexOf(k);return pos<0?m:'ABCD'[pos]})}
+function optsHtml(q,pick,reveal,grp){
+  const p=perm(q.id,q.o.length);
+  return p.map((k,pos)=>{let c='opt';if(reveal){if(k===q.a)c+=' ok';else if(k===pick)c+=' no'}else if(k===pick)c+=' sel';
+    return '<button class="'+c+'" data-g="'+grp+'" data-q="'+q.id+'" data-k="'+k+'"'+(reveal?' aria-disabled="true"':'')+'><b>'+'ABCD'[pos]+'</b><span>'+esc(q.o[k])+'</span></button>'}).join('');
+}
+
+/* ---------- đếm ngược ---------- */
+function cd(){const ms=EXAM_AT-new Date();const el=$('cd');
+  if(ms<=0){el.innerHTML='Thi CCAR-F<br><b>Hôm nay hoặc đã thi</b>';return}
+  const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);
+  el.innerHTML='Thi 17:45 · 30/12<br><b>còn '+d+' ngày '+h+' giờ</b>'}
+cd();setInterval(cd,60000);
+
+/* ---------- trang Học ---------- */
+function home(){
+  const nd=Object.keys(S.done).length,nw=Object.keys(S.wrong).length;
+  const last=S.hist.find(h=>h.mode==='full');
+  let h='<h1>30 bài, 5 domain, một kỳ thi 60 câu</h1><p class="mute">Mỗi bài: đọc ý chính và quy tắc chọn đáp án, làm 3 câu kiểm tra nhanh, rồi làm câu kiểu đề thật. Câu sai tự vào sổ để ôn lại.</p>';
+  h+='<div class="stats"><div class="card"><div class="big">'+nd+'/30</div><div class="mute sm">bài đã đánh dấu học xong</div></div><div class="card"><div class="big">'+nw+'</div><div class="mute sm">câu trong sổ lỗi'+(nw?' · <a href="#exam">ôn ngay</a>':'')+'</div></div><div class="card"><div class="big">'+(last?last.pct+'%':'—')+'</div><div class="mute sm">'+(last?'đề full gần nhất':'chưa làm đề full')+'</div></div></div>';
+  h+='<div class="sec"><h2>Tỉ trọng đề và tiến độ</h2><div class="bars">'+Object.entries(DOM).map(([d,v])=>{const ls=LS.filter(l=>l.d==d),dn=ls.filter(l=>S.done[l.id]).length;return '<div class="bar"><span>D'+d+' · '+esc(v[0])+'</span><span class="mute" style="text-align:end">'+v[1]+'% · '+dn+'/'+ls.length+'</span><div class="trk"><i class="'+(d==1?'k':'')+'" data-w="'+(v[1]/27*100)+'"></i></div></div>'}).join('')+'</div></div>';
+  Object.entries(DOM).forEach(([d,v])=>{
+    h+='<div class="dom"><h2>Domain '+d+'<span>'+esc(v[0])+' · '+v[1]+'%</span></h2><div class="ls">'+LS.filter(l=>l.d==d).map(l=>{const np=PS.filter(p=>p.l===l.id).length;return '<a class="li'+(S.done[l.id]?' done':'')+'" href="#l-'+l.id.replace('.','-')+'"><span class="n">'+(S.done[l.id]?'✓':l.id)+'</span><span class="t">'+esc(l.t)+'</span><span class="s">'+np+' câu đề</span></a>'}).join('')+'</div></div>'});
+  h+='<p class="mute sm" style="margin-top:24px">Nội dung soạn theo các task statement của exam guide CCAR-F; câu hỏi là câu tự soạn để luyện, không phải câu trong đề thật. Hãy đối chiếu bản exam guide chính thức trên Partner Academy.</p>';
+  $('v').innerHTML=h;
+  requestAnimationFrame(()=>document.querySelectorAll('.trk i').forEach(i=>i.style.width=i.dataset.w+'%'));
+}
+
+/* ---------- trang bài học ---------- */
+const DIAG={
+'1.1':'<div class="dg" id="lp"><h2>Xem vòng lặp chạy từng bước</h2><p class="mute sm">Trên điện thoại vuốt ngang để xem hết sơ đồ. Agent chăm sóc khách tra đơn hàng. Bấm Bước tiếp để thấy app gửi lịch sử, Claude trả stop_reason, app quyết định chạy tool hay dừng. Dữ liệu là ví dụ.</p><div class="sv"><svg viewBox="0 0 640 345" role="img" aria-label="Sơ đồ vòng lặp agent"><defs><marker id="lm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--line)"/></marker><marker id="lmp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:#ff2e7e"/></marker></defs><g id="n-user"><rect x="20" y="14" width="190" height="56" rx="12"/><text x="38" y="40">Khách hàng</text><text class="s" x="38" y="58">hỏi và nhận trả lời</text></g><g id="n-app"><rect x="20" y="128" width="230" height="92" rx="12"/><text x="38" y="156">App của bạn</text><text class="s" x="38" y="176">giữ lịch sử, chạy vòng lặp,</text><text class="s" x="38" y="194">đọc stop_reason</text></g><g id="n-claude"><rect x="400" y="128" width="220" height="92" rx="12"/><text x="418" y="156">Claude</text><text class="s" x="418" y="176">Messages API</text><text class="s" x="418" y="194">không nhớ gì giữa 2 request</text></g><g id="n-tool"><rect x="230" y="268" width="230" height="64" rx="12"/><text x="248" y="294">Tool</text><text class="s" x="248" y="314">lookup_order, track_shipment</text></g><path class="a" id="a-ua" d="M80 72L80 124"/><text class="lb" id="l-ua" x="20" y="102">hỏi</text><path class="a" id="a-au" d="M150 126L150 74"/><text class="lb" id="l-au" x="158" y="102">end_turn: trả lời</text><path class="a" id="a-ac" d="M252 158L396 158"/><text class="lb" id="l-ac" x="262" y="148">gửi toàn bộ lịch sử</text><path class="a" id="a-ca" d="M398 192L254 192"/><text class="lb" id="l-ca" x="282" y="212">stop_reason</text><path class="a" id="a-at" d="M150 222L240 266"/><text class="lb" id="l-at" x="30" y="252">tool_use: chạy tool</text><path class="a" id="a-ta" d="M320 266L230 222"/><text class="lb" id="l-ta" x="296" y="246">tool_result</text></svg></div><div class="row" style="margin-top:10px"><button class="pri" id="lpn">Bước tiếp</button><button id="lpa">Tự chạy</button><button id="lpr">Làm lại</button><span class="mute" id="lpc" style="margin-left:auto"></span></div><p id="lpt"></p><p id="lpx" style="margin:0"></p><div class="hist" id="lph"></div></div>',
+'1.2':'<div class="dg hub"><h2>Hub-and-spoke: mọi đường đi qua coordinator</h2><svg viewBox="0 0 400 300" role="img" aria-label="Coordinator ở giữa, ba subagent xung quanh"><g fill="none" stroke-width="3"><path d="M200 150L80 60M200 150L320 60M200 150L200 255" stroke="var(--line)"/><path d="M110 70L290 70" stroke="#ff2e7e" stroke-dasharray="6 6"/></g><text x="150" y="92" class="s" style="fill:#ff2e7e">không gọi trực tiếp</text><g><rect x="105" y="120" width="190" height="60" rx="12" fill="#ff2e7e"/><text x="200" y="146" text-anchor="middle" style="fill:#fff">Coordinator</text><text x="200" y="166" text-anchor="middle" class="s" style="fill:#fff">định tuyến, xử lý lỗi</text></g><g><rect x="20" y="30" width="120" height="50" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/><text x="80" y="54" text-anchor="middle">Tìm kiếm</text><text x="80" y="71" text-anchor="middle" class="s">context riêng</text></g><g><rect x="260" y="30" width="120" height="50" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/><text x="320" y="54" text-anchor="middle">Phân tích</text><text x="320" y="71" text-anchor="middle" class="s">context riêng</text></g><g><rect x="140" y="230" width="120" height="50" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/><text x="200" y="254" text-anchor="middle">Tổng hợp</text><text x="200" y="271" text-anchor="middle" class="s">nhận dữ liệu được truyền</text></g></svg></div>',
+'1.3':'<div class="dg"><h2>Truyền ngữ cảnh cho subagent</h2><div class="flow"><span>Coordinator có kết quả tìm kiếm</span><i>→</i><span class="h">Prompt subagent: claim + URL + trang</span><i>→</i><span>Subagent tổng hợp, giữ nguồn</span></div><p class="mute sm" style="margin:10px 0 0">Subagent không tự thấy lịch sử của coordinator. Chạy song song bằng nhiều lệnh Task (Agent) trong cùng một phản hồi.</p></div>',
+'1.4':'<div class="dg"><h2>Chặn bằng code hay nhắc bằng prompt</h2><div class="flow"><span>Khách đòi hoàn tiền</span><i>→</i><span class="h">Gate: đã get_customer xác minh chưa?</span><i>→</i><span>Chưa: chặn process_refund</span><i>/</i><span>Rồi: cho chạy</span></div><p class="mute sm" style="margin:10px 0 0">Prompt có tỉ lệ thất bại khác 0. Quy tắc phải đúng 100% thì đặt cổng chặn trong code.</p></div>',
+'1.5':'<div class="dg"><h2>Hook nằm ở đâu trong một lần gọi tool</h2><div class="flow"><span>Claude yêu cầu tool</span><i>→</i><span class="h">PreToolUse: chặn hoặc cho qua</span><i>→</i><span>Tool chạy</span><i>→</i><span class="h">PostToolUse: chuẩn hoá kết quả</span><i>→</i><span>Claude đọc kết quả</span></div><p class="mute sm" style="margin:10px 0 0">Chặn hoàn tiền trên $500 thì dùng PreToolUse. Đổi Unix timestamp sang ISO 8601 thì dùng PostToolUse.</p></div>',
+'1.6':'<div class="dg"><h2>Review PR lớn: chia hai lớp</h2><div class="flow"><span>file A</span><span>file B</span><span>file C</span><span>…</span><i>→</i><span class="h">Mỗi file một lượt: lỗi cục bộ</span><i>→</i><span class="h">Một lượt tích hợp: lỗi giữa các file</span></div></div>',
+'2.3':'<div class="dg"><h2>Ba kiểu tool_choice</h2><div class="lay"><div><code>auto</code><span>Có thể gọi tool hoặc trả lời bằng chữ</span></div><div class="t"><code>any</code><span>Bắt buộc gọi một tool, Claude chọn tool nào</span></div><div><code>{"type":"tool","name":…}</code><span>Bắt buộc gọi đúng tool đó</span></div></div></div>',
+'3.1':'<div class="dg"><h2>CLAUDE.md và rule: ai thấy, có vào git không</h2><div class="lay"><div><code>~/.claude/CLAUDE.md</code><span>Chỉ bạn · không vào git</span></div><div class="t"><code>CLAUDE.md</code> hoặc <code>.claude/CLAUDE.md</code><span>Cả team · commit vào repo</span></div><div><code>thư-mục-con/CLAUDE.md</code><span>Khi làm trong thư mục đó</span></div><div><code>.claude/rules/*.md</code> + paths<span>Khi sửa file khớp glob</span></div></div></div>',
+'3.3':'<div class="dg"><h2>Rule theo đường dẫn nạp khi nào</h2><div class="flow"><span>Sửa src/ui/Button.test.tsx</span><i>→</i><span class="h">Khớp paths: ["**/*.test.tsx"]</span><i>→</i><span>Nạp quy ước test</span></div><div class="flow" style="margin-top:8px"><span>Sửa src/api/user.ts</span><i>→</i><span>Không khớp</span><i>→</i><span>Không nạp, đỡ tốn context</span></div></div>',
+'3.6':'<div class="dg"><h2>Claude Code trong pipeline</h2><div class="flow"><span>PR mới</span><i>→</i><span class="h">claude -p … --output-format json</span><i>→</i><span>Instance review độc lập</span><i>→</i><span>Comment chỉ vấn đề mới</span></div></div>',
+'4.5':'<div class="dg"><h2>Batch hay gọi thường</h2><div class="lay"><div class="t"><b>Batch: rẻ hơn 50%</b><span>Tối đa 24 giờ, không cam kết độ trễ · báo cáo đêm, audit tuần</span></div><div><b>Gọi thường</b><span>Có kết quả ngay · kiểm tra trước merge, chat với khách</span></div></div></div>',
+'5.2':'<div class="dg"><h2>Khi nào chuyển cho người</h2><div class="lay"><div class="t"><b>Khách đòi gặp người</b><span>Chuyển ngay</span></div><div class="t"><b>Chính sách không nói tới</b><span>Chuyển người</span></div><div class="t"><b>Không tiến triển được</b><span>Chuyển người</span></div><div><b>Khách bực, việc đơn giản</b><span>Ghi nhận, đề nghị giải quyết</span></div><div><b>Điểm sentiment thấp</b><span>Không phải tiêu chí</span></div></div></div>'};
+const LOOP=[
+{n:['user','app'],a:['ua'],t:'1. Khách hỏi',x:'App tạo mảng messages với một tin user rồi gửi lên Claude.',add:[['user','Đơn hàng #4821 của tôi đang ở đâu?']]},
+{n:['app','claude'],a:['ac'],t:'2. Gửi lần đầu',x:'Messages API không lưu gì giữa hai request, nên mỗi lần phải gửi lại toàn bộ lịch sử.'},
+{n:['claude','app'],a:['ca'],t:'3. stop_reason: "tool_use"',x:'Claude cần dữ liệu đơn hàng. Phản hồi vừa có chữ vừa có tool_use: có chữ không có nghĩa là xong.',add:[['assistant','"Để tôi kiểm tra." + tool_use lookup_order {order_id: "4821"} (id: toolu_01)']]},
+{n:['app','tool'],a:['at'],t:'4. App chạy tool',x:'Code của bạn chạy lookup_order. Claude chỉ yêu cầu.'},
+{n:['tool','app'],a:['ta'],t:'5. Thêm tool_result',x:'Kết quả vào một tin user ngay sau tin có tool_use, khớp tool_use_id.',add:[['user','tool_result (toolu_01): {status: "shipped", carrier: "GHN"}']]},
+{n:['app','claude'],a:['ac'],t:'6. Gửi lại cả lịch sử',x:'Quên thêm tool_result thì Claude kết luận khi thiếu dữ liệu.'},
+{n:['claude','app'],a:['ca'],t:'7. Lại "tool_use"',x:'Claude tự quyết cần tra hành trình: lựa chọn động, không phải chuỗi cố định.',add:[['assistant','tool_use track_shipment {carrier: "GHN"} (id: toolu_02)']]},
+{n:['app','tool'],a:['at','ta'],t:'8. Chạy tool, trả kết quả',x:'Lặp lại đúng quy trình với toolu_02.',add:[['user','tool_result (toolu_02): {eta: "02/01", city: "Hà Nội"}']]},
+{n:['claude','app'],a:['ac','ca'],t:'9. stop_reason: "end_turn"',x:'Claude đủ dữ liệu và kết thúc lượt. Đây mới là tín hiệu hoàn thành.',add:[['assistant','"Đơn #4821 đã giao cho GHN, dự kiến tới Hà Nội ngày 02/01."']]},
+{n:['app','user'],a:['au'],t:'10. App dừng và trả lời',x:'Thấy end_turn thì thoát vòng lặp. Giới hạn số vòng chỉ là phanh an toàn.'}];
+let lpI=-1,lpT=null;
+function lpShow(){const r=$('lp');if(!r)return;r.querySelectorAll('g,path.a,.lb').forEach(e=>e.classList.remove('on'));
+  if(lpI<0){$('lpt').textContent='Sẵn sàng';$('lpx').textContent='Bấm Bước tiếp để bắt đầu.';$('lph').innerHTML='';$('lpc').textContent='0/'+LOOP.length;return}
+  const s=LOOP[lpI];s.n.forEach(n=>$('n-'+n).classList.add('on'));s.a.forEach(a=>{$('a-'+a).classList.add('on');$('l-'+a).classList.add('on')});
+  $('lpt').textContent=s.t;$('lpx').textContent=s.x;
+  $('lph').innerHTML=LOOP.slice(0,lpI+1).flatMap((st,k)=>(st.add||[]).map(m=>'<div class="msg'+(k===lpI?' new':'')+'"><b>'+m[0]+'</b>'+esc(m[1])+'</div>')).join('');
+  $('lph').scrollTop=1e5;$('lpc').textContent=(lpI+1)+'/'+LOOP.length}
+function lpStop(){clearInterval(lpT);lpT=null;const b=$('lpa');if(b)b.textContent='Tự chạy'}
+function lpNext(){lpI=lpI>=LOOP.length-1?-1:lpI+1;lpShow()}
+function initLoop(){lpStop();lpI=-1;lpShow();$('lpn').onclick=()=>{lpStop();lpNext()};$('lpr').onclick=()=>{lpStop();lpI=-1;lpShow()};
+  $('lpa').onclick=()=>{if(lpT){lpStop();return}$('lpa').textContent='Dừng';if(lpI>=LOOP.length-1)lpI=-1;lpNext();lpT=setInterval(()=>{if(!$('lp')||lpI>=LOOP.length-1){lpStop();return}lpNext()},2600)}}
+
+const lAns={};
+function lesson(id){
+  const l=LS.find(x=>x.id===id);if(!l)return home();
+  const ix=LS.indexOf(l),pv=LS[ix-1],nx=LS[ix+1];
+  const ts=TS.filter(t=>t.l===id),ps=PS.filter(p=>p.l===id);
+  let h='<p class="mute sm"><a href="#home">← Tất cả bài</a> · Domain '+l.d+' · '+DOM[l.d][1]+'%</p><h1>'+l.id+' · '+esc(l.t)+'</h1><p class="mute"><i>'+esc(l.en)+'</i></p>';
+  if(DIAG[id])h+=DIAG[id];
+  h+='<div class="sec"><h2>Ý chính</h2><ul class="kp">'+l.k.map(k=>'<li>'+esc(k)+'</li>').join('')+'</ul></div>';
+  h+='<div class="sec"><h2>Đề nói thế này thì chọn thế kia</h2><div class="rules">'+l.r.map(r=>'<div class="rule"><span>'+esc(r[0])+'</span>'+AR+'<span>'+esc(r[1])+'</span></div>').join('')+'</div></div>';
+  h+='<div class="sec"><h2>Bẫy hay gặp trong đáp án sai</h2>'+l.tr.map(t=>'<p class="trap">'+esc(t)+'</p>').join('')+'</div>';
+  h+='<div class="sec"><h2>Kiểm tra nhanh</h2>'+ts.map((q,i)=>qBlock(q,i+1,'')).join('')+'</div>';
+  h+='<div class="sec"><h2>Luyện kiểu đề thật</h2><p class="mute sm">Câu dài như đề thi, bằng tiếng Anh. Bấm giờ khoảng 2 phút mỗi câu.</p>'+ps.map((q,i)=>qBlock(q,i+1,SC[q.s])).join('')+'</div>';
+  h+='<div class="sec row"><button class="pri" id="mark">'+(S.done[id]?'Đã học xong ✓':'Đánh dấu đã học xong')+'</button>'+(pv?'<a href="#l-'+pv.id.replace('.','-')+'"><button>← '+pv.id+'</button></a>':'')+(nx?'<a href="#l-'+nx.id.replace('.','-')+'"><button>'+nx.id+' →</button></a>':'')+'</div>';
+  $('v').innerHTML=h;
+  if(id==='1.1')initLoop();
+  $('mark').onclick=()=>{if(S.done[id])delete S.done[id];else S.done[id]=1;save();$('mark').textContent=S.done[id]?'Đã học xong ✓':'Đánh dấu đã học xong'};
+}
+function qBlock(q,n,tag){const pick=lAns[q.id];const rev=pick!==undefined;
+  return '<div class="q" id="b-'+q.id+'">'+(tag?'<div class="tag">'+esc(tag)+'</div>':'')+'<p class="st">'+n+'. '+esc(q.q)+'</p>'+optsHtml(q,pick,rev,'L')+(rev?'<div class="ex">'+(pick===q.a?'<b>Đúng.</b> ':'<b>Chưa đúng.</b> ')+(q.l&&q.s?fixX(q):esc(q.x))+'</div>':'')+'</div>'}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.opt[data-g="L"]');if(!b||b.getAttribute('aria-disabled'))return;
+  const q=byId[b.dataset.q],k=+b.dataset.k;lAns[q.id]=k;
+  if(q.s){if(k===q.a)delete S.wrong[q.id];else S.wrong[q.id]=1;save()}
+  const blk=$('b-'+q.id);const n=blk.querySelector('.st').textContent.split('.')[0];
+  blk.outerHTML=qBlock(q,n,q.s?SC[q.s]:'');
+});
+
+/* ---------- chế độ thi ---------- */
+let X=null,tick=null;
+try{X=JSON.parse(localStorage.getItem('ccarf-cur')||'null')}catch(e){}
+function keepX(){try{localStorage.setItem('ccarf-cur',JSON.stringify(X))}catch(e){}}
+function shuffle(a,seed){const p=perm(seed,a.length);return p.map(i=>a[i])}
+function newExam(mode,d){
+  let qs,title,min;const seed='s'+Date.now();
+  if(mode==='full'){const g={};PS.forEach(p=>(g[p.s]=g[p.s]||[]).push(p.id));qs=shuffle(Object.keys(g),seed).flatMap(s=>shuffle(g[s],seed+s));title='Đề full 60 câu';min=120}
+  else if(mode==='mini'){qs=shuffle(PS.map(p=>p.id),seed).slice(0,20);title='Đề trộn 20 câu';min=40}
+  else if(mode==='dom'){qs=shuffle(PS.filter(p=>p.d==d).map(p=>p.id),seed);title='Domain '+d+' ('+qs.length+' câu)';min=qs.length*2}
+  else{qs=shuffle(Object.keys(S.wrong).filter(i=>byId[i]),seed);if(!qs.length)return;title='Ôn sổ lỗi ('+qs.length+' câu)';min=qs.length*2}
+  X={id:'ex'+Date.now(),mode,title,qs,ans:{},flag:{},i:0,start:Date.now(),dur:min*60};keepX();location.hash='exam';route();
+}
+function examMenu(){
+  if(X&&!X.end)return runExam();
+  const nw=Object.keys(S.wrong).filter(i=>byId[i]).length;
+  let h='<h1>Thi thử bấm giờ</h1><p class="mute">Làm xong cả đề mới xem kết quả, như phòng thi thật: 2 phút mỗi câu, đỗ khoảng 72% (thang 720/1000 là thang quy đổi, con số ở đây chỉ để ước lượng).</p><div class="grid2">';
+  h+='<div class="card"><h3>Đề full</h3><p class="mute sm">60 câu, 120 phút, chia đúng tỉ trọng 5 domain, xếp theo cụm tình huống.</p><button class="pri" data-x="full">Bắt đầu</button></div>';
+  h+='<div class="card"><h3>Đề trộn</h3><p class="mute sm">20 câu ngẫu nhiên, 40 phút. Hợp làm buổi sáng trong ODC.</p><button data-x="mini">Bắt đầu</button></div>';
+  h+='<div class="card"><h3>Ôn sổ lỗi</h3><p class="mute sm">'+nw+' câu từng làm sai. Làm đúng thì tự gỡ khỏi sổ.</p><button data-x="wrong"'+(nw?'':' disabled')+'>Bắt đầu</button></div></div>';
+  h+='<div class="sec"><h2>Thi theo domain</h2><div class="ls">'+Object.entries(DOM).map(([d,v])=>'<button class="li" style="border:0;text-align:start" data-x="dom" data-d="'+d+'"><span class="n">D'+d+'</span><span class="t">'+esc(v[0])+'</span><span class="s">'+PS.filter(p=>p.d==d).length+' câu</span></button>').join('')+'</div></div>';
+  h+='<p class="mute sm sec">Hiện có 60 câu kiểu đề, đề full dùng toàn bộ nên làm lại sẽ gặp câu cũ (thứ tự câu và đáp án được xáo). Nên làm đề full một lần làm mốc, rồi dùng thêm đề ở mục Nguồn để đo cho khách quan.</p>';
+  $('v').innerHTML=h;
+}
+function left(){return Math.max(0,Math.round(X.dur-(Date.now()-X.start)/1000))}
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function runExam(){
+  const q=byId[X.qs[X.i]];const done=Object.keys(X.ans).length;
+  let h='<div class="ebar"><b>'+esc(X.title)+'</b><span class="mute sm">'+done+'/'+X.qs.length+' đã làm</span><span id="tm" style="margin-left:auto"></span><button id="sub" class="pri">Nộp bài</button></div>';
+  h+='<details class="ctx" open><summary>Scenario: '+esc(SC[q.s])+'</summary><p>'+esc(SCD[q.s])+'</p></details>';
+  h+='<div class="q"><div class="tag">Câu '+(X.i+1)+'/'+X.qs.length+'</div><p class="st">'+esc(q.q)+'</p>'+optsHtml(q,X.ans[q.id],false,'X')+'</div>';
+  h+='<div class="row"><button id="pv"'+(X.i?'':' disabled')+'>← Trước</button><button id="fl">'+(X.flag[q.id]?'Bỏ đánh dấu':'Đánh dấu xem lại')+'</button><button id="nx"'+(X.i<X.qs.length-1?'':' disabled')+'>Sau →</button></div>';
+  h+='<div class="nav">'+X.qs.map((id,i)=>'<button data-j="'+i+'" class="'+(X.ans[id]!==undefined?'a ':'')+(X.flag[id]?'f ':'')+(i===X.i?'c':'')+'">'+(i+1)+'</button>').join('')+'</div><p class="mute sm">Ô đậm: đã trả lời · viền hồng dày: đánh dấu xem lại. Bài đang làm được lưu, tải lại trang vẫn tiếp tục được.</p>';
+  $('v').innerHTML=h;
+  $('pv').onclick=()=>{X.i--;keepX();runExam()};$('nx').onclick=()=>{X.i++;keepX();runExam()};
+  $('fl').onclick=()=>{if(X.flag[q.id])delete X.flag[q.id];else X.flag[q.id]=1;keepX();runExam()};
+  $('sub').onclick=confirmSub;
+  document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{X.i=+b.dataset.j;keepX();runExam()});
+  clearInterval(tick);const up=()=>{const s=left(),el=$('tm');if(!el){clearInterval(tick);return}el.textContent=fmt(s);el.classList.toggle('low',s<600);if(s<=0){clearInterval(tick);finish()}};up();tick=setInterval(up,1000);
+  window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.opt[data-g="X"]');if(!b||!X)return;
+  X.ans[b.dataset.q]=+b.dataset.k;keepX();runExam();
+});
+document.addEventListener('click',e=>{const m=e.target.closest('[data-x]');if(m&&!m.disabled)newExam(m.dataset.x,m.dataset.d)});
+function confirmSub(){
+  const miss=X.qs.length-Object.keys(X.ans).length,fl=Object.keys(X.flag).length;
+  const d=document.createElement('div');d.className='dlg';
+  d.innerHTML='<div class="card"><h3>Nộp bài?</h3><p>'+(miss?'Còn <b>'+miss+'</b> câu chưa trả lời. ':'Đã trả lời hết. ')+(fl?fl+' câu đang đánh dấu xem lại.':'')+'</p><div class="row"><button class="pri" id="ok">Nộp</button><button id="no">Làm tiếp</button></div></div>';
+  document.body.appendChild(d);$('no').onclick=()=>d.remove();$('ok').onclick=()=>{d.remove();finish()};
+}
+function finish(){
+  clearInterval(tick);const dom={};let c=0;const wr=[];
+  X.qs.forEach(id=>{const q=byId[id];dom[q.d]=dom[q.d]||[0,0];dom[q.d][1]++;if(X.ans[id]===q.a){c++;dom[q.d][0]++;delete S.wrong[id]}else{wr.push(id);S.wrong[id]=1}});
+  const pct=Math.round(c/X.qs.length*100);
+  const at={id:X.id,ts:Date.now(),mode:X.mode,title:X.title,n:X.qs.length,c,pct,dom,used:Math.round((Date.now()-X.start)/60000),qs:X.qs,ans:X.ans};
+  S.hist.unshift(at);save();X=null;try{localStorage.removeItem('ccarf-cur')}catch(e){}
+  location.hash='kq-'+at.id;route();
+}
+
+/* ---------- kết quả và lịch sử ---------- */
+function result(id,onlyWrong){
+  const a=S.hist.find(h=>h.id===id);if(!a)return hist();
+  const pass=a.pct>=72;
+  let h='<p class="mute sm"><a href="#hist">← Lịch sử</a></p><div class="score"><div><h1>'+a.pct+'%</h1><span class="pill '+(pass?'p':'f')+'">'+(pass?'Trên ngưỡng ~72%':'Dưới ngưỡng ~72%')+'</span><p class="mute">'+esc(a.title)+' · đúng '+a.c+'/'+a.n+' · '+a.used+' phút</p></div><div class="bars">'+Object.entries(a.dom).map(([d,v])=>{const p=Math.round(v[0]/v[1]*100);return '<div class="bar"><span>D'+d+' · '+esc(DOM[d][0])+'</span><span style="text-align:end">'+v[0]+'/'+v[1]+'</span><div class="trk"><i class="'+(p<72?'k':'')+'" data-w="'+p+'"></i></div></div>'}).join('')+'</div></div>';
+  h+='<div class="sec row"><h2 style="margin:0">Xem lại</h2><button id="tg">'+(onlyWrong?'Xem tất cả':'Chỉ câu sai')+'</button></div>';
+  if(a.qs)a.qs.forEach((qid,i)=>{const q=byId[qid];if(!q)return;const pk=a.ans[qid];if(onlyWrong&&pk===q.a)return;
+    h+='<div class="q"><div class="tag">Câu '+(i+1)+' · '+esc(SC[q.s])+' · bài '+q.l+(pk===undefined?' · bỏ trống':'')+'</div><p class="st">'+esc(q.q)+'</p>'+optsHtml(q,pk,true,'R')+'<div class="ex">'+fixX(q)+' <a href="#l-'+q.l.replace('.','-')+'">Ôn bài '+q.l+'</a></div></div>'});
+  $('v').innerHTML=h;
+  $('tg').onclick=()=>result(id,!onlyWrong);
+  requestAnimationFrame(()=>document.querySelectorAll('.trk i').forEach(i=>i.style.width=i.dataset.w+'%'));
+}
+function hist(){
+  let h='<h1>Lịch sử làm bài</h1>';
+  if(!S.hist.length)h+='<div class="card"><p>Chưa có bài thi nào. Làm một đề trộn 20 câu để có điểm mốc đầu tiên.</p><a href="#exam"><button class="pri">Sang mục Thi</button></a></div>';
+  else{
+    const full=S.hist.filter(x=>x.mode==='full').slice(0,6).reverse();
+    if(full.length>1)h+='<div class="card"><h3>Điểm các đề full</h3><div class="bars">'+full.map(x=>'<div class="bar"><span>'+new Date(x.ts).toLocaleDateString('vi-VN')+'</span><span style="text-align:end">'+x.pct+'%</span><div class="trk"><i class="'+(x.pct>=72?'':'k')+'" data-w="'+x.pct+'"></i></div></div>').join('')+'</div></div>';
+    h+=S.hist.map(x=>'<a class="hi" href="#kq-'+x.id+'"><b>'+esc(x.title)+'</b><span class="pill '+(x.pct>=72?'p':'f')+'">'+x.pct+'%</span><span class="mute sm">'+new Date(x.ts).toLocaleString('vi-VN')+' · '+x.c+'/'+x.n+' câu</span><span class="mute sm">'+Object.entries(x.dom).map(([d,v])=>'D'+d+' '+v[0]+'/'+v[1]).join(' · ')+'</span></a>').join('');
+  }
+  h+='<p class="mute sm sec">Lịch sử được lưu theo tài khoản Claude của bạn khi mở trong Claude, nên xem được trên cả máy tính và điện thoại. Bản PWA tự cài thì lưu trong trình duyệt của máy đó.</p>';
+  $('v').innerHTML=h;
+  requestAnimationFrame(()=>document.querySelectorAll('.trk i').forEach(i=>i.style.width=i.dataset.w+'%'));
+}
+
+/* ---------- nguồn ---------- */
+const REFS=[
+['Chính chủ, dùng làm chuẩn',[
+['Anthropic Partner Academy','Exam guide CCAR-F, khóa prep, practice exam chính thức.','https://anthropic-partners.skilljar.com'],
+['Anthropic Academy','Khóa miễn phí: Claude Code in Action, Introduction to MCP.','https://anthropic.skilljar.com'],
+['Claude Code docs','Settings, CLAUDE.md, hooks, subagent, skills, MCP, headless.','https://code.claude.com/docs/en/overview'],
+['Agent SDK docs','Agent loop, subagents, hooks, permissions, sessions.','https://code.claude.com/docs/en/agent-sdk/overview'],
+['Claude API docs: tool use','tool_choice, tool_result, structured outputs, batch.','https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview'],
+['Building effective agents','Bài nền cho Domain 1.','https://www.anthropic.com/research/building-effective-agents'],
+['How we built our multi-agent research system','Coordinator, subagent, chạy song song.','https://www.anthropic.com/engineering/multi-agent-research-system'],
+['Writing effective tools for agents','Mô tả tool, trả lỗi, tiết kiệm token.','https://www.anthropic.com/engineering/writing-tools-for-agents'],
+['Effective context engineering for AI agents','Nền cho Domain 5.','https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents'],
+['Model Context Protocol','Tools, resources, prompts, transports.','https://modelcontextprotocol.io']]],
+['Đề thi thử miễn phí',[
+['timolabs.dev','1 đề full 60 câu, 120 phút, theo guide v1.1, giải thích từng đáp án.','https://www.timolabs.dev/mock-exams/ccar-f'],
+['bytefork.tools','200 câu tự soạn, đề bấm giờ và chế độ luyện, không cần đăng ký.','https://bytefork.tools/claude-certification/architect-foundations/'],
+['claude.sammuthu.com','Bài học theo domain và 8 đề bấm giờ, có cả CCAR-P.','https://claude.sammuthu.com/'],
+['CertSafari','Câu luyện và rất nhiều chia sẻ kinh nghiệm đỗ/trượt.','https://www.certsafari.com/exam-experiences'],
+['PrepClubs','Đề thử miễn phí, có bài phân tích chất lượng các bộ đề.','https://prepclubs.com/free-practice-tests/claude-certified-architect']]],
+['Trả phí (nếu sau này cần)',[
+['Tutorials Dojo','Bộ đề CCAR-F quen thuộc, nhắm từ 90% trở lên.','https://tutorialsdojo.com'],
+['aicertguides.com','Khóa và đề thử, nhiều người khen sát đề (lời khen do web tự đăng).','https://aicertguides.com'],
+['Udemy: Unofficial CCAR-F Practice Exams','6 đề full, có đề riêng về đáp án gây nhiễu.','https://www.udemy.com/course/ccar-f-cca-f-practice-exams-claude-certified-architect-unofficial/']]],
+['Tiếng Việt',[
+['cloudexam: bài giảng CCAR-F','30 bài theo 5 domain, có dẫn nguồn docs. Nguồn phụ, không chính thức.','https://anthropic.cloudexam.pro/kien-thuc/ccar-f/1-1-vong-lap-agent']]]];
+function refs(){
+  $('v').innerHTML='<h1>Nguồn ôn</h1><p class="mute">Các bộ đề bên ngoài chưa được kiểm chứng hết. Trước khi tin một bộ, thử che đề chỉ nhìn đáp án: đoán đúng nhiều là bộ đó lộ đáp án qua cách viết.</p>'+REFS.map(g=>'<div class="refg"><h2>'+g[0]+'</h2>'+g[1].map(r=>'<a class="ref" href="'+r[2]+'" target="_blank" rel="noopener"><b>'+esc(r[0])+'</b><span class="mute sm">'+esc(r[1])+'</span></a>').join('')+'</div>').join('');
+}
+
+/* ---------- điều hướng ---------- */
+function route(){
+  const h=location.hash.slice(1)||'home';
+  const tab=h.startsWith('l-')?'home':h.startsWith('kq-')?'hist':h;
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));
+  if(h.startsWith('l-'))lesson(h.slice(2).replace('-','.'));
+  else if(h==='exam')examMenu();
+  else if(h==='hist')hist();
+  else if(h==='refs')refs();
+  else if(h.startsWith('kq-'))result(h.slice(3),false);
+  else home();
+  if(!(h==='exam'&&X))window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+route();
+if('serviceWorker' in navigator&&!/claude\.ai|claudeusercontent/.test(location.host)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
