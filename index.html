@@ -86,7 +86,7 @@ main{padding:22px 0 30px}
 .trap{border-left:4px solid var(--pink);padding:2px 0 2px 12px;margin:6px 0}
 .sec{margin-top:28px}
 .q{background:var(--panel);border-radius:14px;padding:16px;margin:12px 0}
-.q .tag{font-size:13px;color:var(--mute);margin-bottom:6px}
+.q .tag{font-size:13px;color:var(--mute);margin-bottom:6px}.q .tag.hard{color:var(--pink);font-weight:600}
 .q .st{margin:0 0 10px;font-weight:600}
 .opt{display:flex;gap:10px;width:100%;text-align:start;margin:8px 0;padding:10px 12px;height:auto;border-color:var(--line);font-weight:400;line-height:1.45;align-items:flex-start}
 .opt b{flex:none;width:22px}
@@ -131,6 +131,8 @@ main{padding:22px 0 30px}
 .nav button.a{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .nav button.f{border-color:var(--pink);border-width:3px}
 .nav button.c{outline:3px solid var(--pink)}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden;margin-bottom:10px}.seg button{border:0;border-radius:0;min-width:120px}.seg button.on{background:var(--ink);color:var(--bg)}
+.cp{position:relative;background:var(--panel);border-radius:12px;padding:12px 14px;margin:8px 0}.cp pre{margin:6px 0 0;white-space:pre-wrap;font:14px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}.cp button{min-height:36px;padding:0 12px;font-size:14px;float:right}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9;padding:16px}
 .dlg .card{max-width:420px;width:100%}
 .score{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:center}
@@ -147,14 +149,17 @@ main{padding:22px 0 30px}
 <script>
 const LS=[],TS=[],PS=[];
 function L(id,d,t,en,k,r,tr){LS.push({id,d,t,en,k,r,tr})}
-function T(l,q,o,a,x){TS.push({id:'t'+l+'-'+TS.filter(z=>z.l===l).length,l,q,o,a,x})}
-function P(l,s,q,o,a,x){const n=PS.filter(z=>z.l===l).length;PS.push({id:'p'+l+'abcdef'[n],l,d:+l[0],s,q,o,a,x})}
+function T(l,q,o,a,x,lv){TS.push({id:'t'+l+'-'+TS.filter(z=>z.l===l).length,l,q,o,a,x,lv:lv||'v'})}
+function H(l,s,q,o,a,x){PS.push({id:'h'+(PS.filter(z=>z.h).length+1),l,d:+l[0],s,q,o,a,x,h:1})}
+function P(l,s,q,o,a,x){const n=PS.filter(z=>z.l===l).length;PS.push({id:'p'+l+'abcdefghij'[n],l,d:+l[0],s,q,o,a,x})}
 </script>
 <script src="d1.js"></script>
 <script src="d2.js"></script>
 <script src="d3.js"></script>
 <script src="d4.js"></script>
 <script src="d5.js"></script>
+<script src="d6.js"></script>
+<script src="d7.js"></script>
 <script>
 {
 const DOM={1:['Agentic Architecture & Orchestration',27],2:['Tool Design & MCP Integration',18],3:['Claude Code Configuration & Workflows',20],4:['Prompt Engineering & Structured Output',20],5:['Context Management & Reliability',15]};
@@ -209,7 +214,7 @@ function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}
 
 /* ---------- trộn đáp án cố định theo id ---------- */
 function perm(id,n){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-function fixX(q){const p=perm(q.id,q.o.length);return esc(q.x).replace(/\b([A-D])\b/g,(m,c)=>{const k='ABCD'.indexOf(c);const pos=p.indexOf(k);return pos<0?m:'ABCD'[pos]})}
+function fixX(q){const p=perm(q.id,q.o.length);return esc(q.x).replace(/(?<![\p{L}\p{N}_&#])([A-D])(?![\p{L}\p{N}_])/gu,(m,c)=>{const k='ABCD'.indexOf(c);const pos=p.indexOf(k);return pos<0?m:'ABCD'[pos]})}
 function optsHtml(q,pick,reveal,grp){
   const p=perm(q.id,q.o.length);
   return p.map((k,pos)=>{let c='opt';if(reveal){if(k===q.a)c+=' ok';else if(k===pick)c+=' no'}else if(k===pick)c+=' sel';
@@ -278,13 +283,13 @@ const lAns={};
 function lesson(id){
   const l=LS.find(x=>x.id===id);if(!l)return home();
   const ix=LS.indexOf(l),pv=LS[ix-1],nx=LS[ix+1];
-  const ts=TS.filter(t=>t.l===id),ps=PS.filter(p=>p.l===id);
+  const LV={d:0,v:1,k:2};const ts=TS.filter(t=>t.l===id).sort((a,b)=>LV[a.lv]-LV[b.lv]),ps=PS.filter(p=>p.l===id);
   let h='<p class="mute sm"><a href="#home">← Tất cả bài</a> · Domain '+l.d+' · '+DOM[l.d][1]+'%</p><h1>'+l.id+' · '+esc(l.t)+'</h1><p class="mute"><i>'+esc(l.en)+'</i></p>';
   if(DIAG[id])h+=DIAG[id];
   h+='<div class="sec"><h2>Ý chính</h2><ul class="kp">'+l.k.map(k=>'<li>'+esc(k)+'</li>').join('')+'</ul></div>';
   h+='<div class="sec"><h2>Đề nói thế này thì chọn thế kia</h2><div class="rules">'+l.r.map(r=>'<div class="rule"><span>'+esc(r[0])+'</span>'+AR+'<span>'+esc(r[1])+'</span></div>').join('')+'</div></div>';
   h+='<div class="sec"><h2>Bẫy hay gặp trong đáp án sai</h2>'+l.tr.map(t=>'<p class="trap">'+esc(t)+'</p>').join('')+'</div>';
-  h+='<div class="sec"><h2>Kiểm tra nhanh</h2>'+ts.map((q,i)=>qBlock(q,i+1,'')).join('')+'</div>';
+  h+='<div class="sec"><h2>Lý thuyết: từ dễ đến khó</h2>'+ts.map((q,i)=>qBlock(q,i+1,'')).join('')+'</div>';
   h+='<div class="sec"><h2>Luyện kiểu đề thật</h2><p class="mute sm">Câu dài như đề thi, bằng tiếng Anh. Bấm giờ khoảng 2 phút mỗi câu.</p>'+ps.map((q,i)=>qBlock(q,i+1,SC[q.s])).join('')+'</div>';
   h+='<div class="sec row"><button class="pri" id="mark">'+(S.done[id]?'Đã học xong ✓':'Đánh dấu đã học xong')+'</button>'+(pv?'<a href="#l-'+pv.id.replace('.','-')+'"><button>← '+pv.id+'</button></a>':'')+(nx?'<a href="#l-'+nx.id.replace('.','-')+'"><button>'+nx.id+' →</button></a>':'')+'</div>';
   $('v').innerHTML=h;
@@ -292,7 +297,8 @@ function lesson(id){
   $('mark').onclick=()=>{if(S.done[id])delete S.done[id];else S.done[id]=1;save();$('mark').textContent=S.done[id]?'Đã học xong ✓':'Đánh dấu đã học xong'};
 }
 function qBlock(q,n,tag){const pick=lAns[q.id];const rev=pick!==undefined;
-  return '<div class="q" id="b-'+q.id+'">'+(tag?'<div class="tag">'+esc(tag)+'</div>':'')+'<p class="st">'+n+'. '+esc(q.q)+'</p>'+optsHtml(q,pick,rev,'L')+(rev?'<div class="ex">'+(pick===q.a?'<b>Đúng.</b> ':'<b>Chưa đúng.</b> ')+(q.l&&q.s?fixX(q):esc(q.x))+'</div>':'')+'</div>'}
+  if(q.h)tag='Câu khó · '+tag;if(q.lv)tag={d:'Lý thuyết dễ',v:'Lý thuyết vừa',k:'Lý thuyết khó'}[q.lv];
+  return '<div class="q" id="b-'+q.id+'">'+(tag?'<div class="tag'+(q.h||q.lv==='k'?' hard':'')+'">'+esc(tag)+'</div>':'')+'<p class="st">'+n+'. '+esc(q.q)+'</p>'+optsHtml(q,pick,rev,'L')+(rev?'<div class="ex">'+(pick===q.a?'<b>Đúng.</b> ':'<b>Chưa đúng.</b> ')+(q.l&&q.s?fixX(q):esc(q.x))+'</div>':'')+'</div>'}
 document.addEventListener('click',e=>{
   const b=e.target.closest('.opt[data-g="L"]');if(!b||b.getAttribute('aria-disabled'))return;
   const q=byId[b.dataset.q],k=+b.dataset.k;lAns[q.id]=k;
@@ -302,28 +308,34 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- chế độ thi ---------- */
-let X=null,tick=null;
+let X=null,tick=null,MODE='exam';
+try{MODE=localStorage.getItem('ccarf-mode')||'exam'}catch(e){}
 try{X=JSON.parse(localStorage.getItem('ccarf-cur')||'null')}catch(e){}
 function keepX(){try{localStorage.setItem('ccarf-cur',JSON.stringify(X))}catch(e){}}
 function shuffle(a,seed){const p=perm(seed,a.length);return p.map(i=>a[i])}
 function newExam(mode,d){
   let qs,title,min;const seed='s'+Date.now();
-  if(mode==='full'){const g={};PS.forEach(p=>(g[p.s]=g[p.s]||[]).push(p.id));qs=shuffle(Object.keys(g),seed).flatMap(s=>shuffle(g[s],seed+s));title='Đề full 60 câu';min=120}
+  const prac=MODE==='prac';
+  if(mode==='full'){const W={1:16,2:11,3:12,4:12,5:9},pick=[];Object.entries(W).forEach(([d,n])=>pick.push(...shuffle(PS.filter(p=>p.d==d),seed+d).slice(0,n)));const g={};pick.forEach(p=>(g[p.s]=g[p.s]||[]).push(p.id));qs=shuffle(Object.keys(g),seed).flatMap(s=>shuffle(g[s],seed+s));title='Đề full '+qs.length+' câu';min=120}
+  else if(mode==='hard'){qs=shuffle(PS.filter(p=>p.h).map(p=>p.id),seed);title='Bộ câu khó ('+qs.length+' câu)';min=Math.ceil(qs.length*2.5)}
   else if(mode==='mini'){qs=shuffle(PS.map(p=>p.id),seed).slice(0,20);title='Đề trộn 20 câu';min=40}
-  else if(mode==='dom'){qs=shuffle(PS.filter(p=>p.d==d).map(p=>p.id),seed);title='Domain '+d+' ('+qs.length+' câu)';min=qs.length*2}
+  else if(mode==='dom'){qs=shuffle(PS.filter(p=>p.d==d).map(p=>p.id),seed);if(!prac)qs=qs.slice(0,25);title='Domain '+d+' ('+qs.length+' câu)';min=qs.length*2}
   else{qs=shuffle(Object.keys(S.wrong).filter(i=>byId[i]),seed);if(!qs.length)return;title='Ôn sổ lỗi ('+qs.length+' câu)';min=qs.length*2}
-  X={id:'ex'+Date.now(),mode,title,qs,ans:{},flag:{},i:0,start:Date.now(),dur:min*60};keepX();location.hash='exam';route();
+  X={id:'ex'+Date.now(),mode,title:(prac?'Luyện · ':'Thi · ')+title,qs,ans:{},flag:{},i:0,start:Date.now(),dur:min*60,prac};keepX();location.hash='exam';route();
 }
 function examMenu(){
   if(X&&!X.end)return runExam();
   const nw=Object.keys(S.wrong).filter(i=>byId[i]).length;
-  let h='<h1>Thi thử bấm giờ</h1><p class="mute">Làm xong cả đề mới xem kết quả, như phòng thi thật: 2 phút mỗi câu, đỗ khoảng 72% (thang 720/1000 là thang quy đổi, con số ở đây chỉ để ước lượng).</p><div class="grid2">';
-  h+='<div class="card"><h3>Đề full</h3><p class="mute sm">60 câu, 120 phút, chia đúng tỉ trọng 5 domain, xếp theo cụm tình huống.</p><button class="pri" data-x="full">Bắt đầu</button></div>';
+  let h='<h1>Thi thử</h1><div class="seg" role="radiogroup" aria-label="Chế độ"><button id="m-exam" class="'+(MODE==='exam'?'on':'')+'" role="radio" aria-checked="'+(MODE==='exam')+'">Chế độ thi</button><button id="m-prac" class="'+(MODE==='prac'?'on':'')+'" role="radio" aria-checked="'+(MODE==='prac')+'">Chế độ luyện</button></div><p class="mute">'+(MODE==='exam'?'Bấm giờ, làm xong cả đề mới xem đáp án, như phòng thi thật. Đỗ khoảng 72% (thang 720/1000 là thang quy đổi, con số ở đây chỉ để ước lượng).':'Chọn đáp án là biết đúng sai và đọc giải thích ngay, không giới hạn thời gian. Hợp để học.')+'</p><div class="grid2">';
+  h+='<div class="card"><h3>Đề full</h3><p class="mute sm">60 câu rút ngẫu nhiên theo đúng tỉ trọng 5 domain, xếp theo cụm tình huống. Mỗi lần là một đề khác.</p><button class="pri" data-x="full">Bắt đầu</button></div>';
+  h+='<div class="card"><h3>Bộ câu khó</h3><p class="mute sm">'+PS.filter(p=>p.h).length+' câu dài, hai đáp án đều hợp lý, sát độ khó đề thật. 2,5 phút mỗi câu.</p><button class="pri" data-x="hard">Bắt đầu</button></div>';
   h+='<div class="card"><h3>Đề trộn</h3><p class="mute sm">20 câu ngẫu nhiên, 40 phút. Hợp làm buổi sáng trong ODC.</p><button data-x="mini">Bắt đầu</button></div>';
   h+='<div class="card"><h3>Ôn sổ lỗi</h3><p class="mute sm">'+nw+' câu từng làm sai. Làm đúng thì tự gỡ khỏi sổ.</p><button data-x="wrong"'+(nw?'':' disabled')+'>Bắt đầu</button></div></div>';
   h+='<div class="sec"><h2>Thi theo domain</h2><div class="ls">'+Object.entries(DOM).map(([d,v])=>'<button class="li" style="border:0;text-align:start" data-x="dom" data-d="'+d+'"><span class="n">D'+d+'</span><span class="t">'+esc(v[0])+'</span><span class="s">'+PS.filter(p=>p.d==d).length+' câu</span></button>').join('')+'</div></div>';
-  h+='<p class="mute sm sec">Hiện có 60 câu kiểu đề, đề full dùng toàn bộ nên làm lại sẽ gặp câu cũ (thứ tự câu và đáp án được xáo). Nên làm đề full một lần làm mốc, rồi dùng thêm đề ở mục Nguồn để đo cho khách quan.</p>';
+  h+='<p class="mute sm sec">Kho hiện có '+PS.length+' câu kiểu đề. Đề full rút ngẫu nhiên nên mỗi lần một đề khác; thi theo domain ở chế độ thi lấy tối đa 25 câu, chế độ luyện lấy hết. Dùng thêm đề ở mục Nguồn để đo cho khách quan.</p>';
   $('v').innerHTML=h;
+  $('m-exam').onclick=()=>{MODE='exam';try{localStorage.setItem('ccarf-mode',MODE)}catch(e){}examMenu()};
+  $('m-prac').onclick=()=>{MODE='prac';try{localStorage.setItem('ccarf-mode',MODE)}catch(e){}examMenu()};
 }
 function left(){return Math.max(0,Math.round(X.dur-(Date.now()-X.start)/1000))}
 function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
@@ -331,7 +343,7 @@ function runExam(){
   const q=byId[X.qs[X.i]];const done=Object.keys(X.ans).length;
   let h='<div class="ebar"><b>'+esc(X.title)+'</b><span class="mute sm">'+done+'/'+X.qs.length+' đã làm</span><span id="tm" style="margin-left:auto"></span><button id="sub" class="pri">Nộp bài</button></div>';
   h+='<details class="ctx" open><summary>Scenario: '+esc(SC[q.s])+'</summary><p>'+esc(SCD[q.s])+'</p></details>';
-  h+='<div class="q"><div class="tag">Câu '+(X.i+1)+'/'+X.qs.length+'</div><p class="st">'+esc(q.q)+'</p>'+optsHtml(q,X.ans[q.id],false,'X')+'</div>';
+  h+='<div class="q"><div class="tag">Câu '+(X.i+1)+'/'+X.qs.length+'</div><p class="st">'+esc(q.q)+'</p>'+(X.prac&&X.ans[q.id]!==undefined?optsHtml(q,X.ans[q.id],true,'X')+'<div class="ex">'+(X.ans[q.id]===q.a?'<b>Đúng.</b> ':'<b>Chưa đúng.</b> ')+fixX(q)+'</div>':optsHtml(q,X.ans[q.id],false,'X'))+'</div>';
   h+='<div class="row"><button id="pv"'+(X.i?'':' disabled')+'>← Trước</button><button id="fl">'+(X.flag[q.id]?'Bỏ đánh dấu':'Đánh dấu xem lại')+'</button><button id="nx"'+(X.i<X.qs.length-1?'':' disabled')+'>Sau →</button></div>';
   h+='<div class="nav">'+X.qs.map((id,i)=>'<button data-j="'+i+'" class="'+(X.ans[id]!==undefined?'a ':'')+(X.flag[id]?'f ':'')+(i===X.i?'c':'')+'">'+(i+1)+'</button>').join('')+'</div><p class="mute sm">Ô đậm: đã trả lời · viền hồng dày: đánh dấu xem lại. Bài đang làm được lưu, tải lại trang vẫn tiếp tục được.</p>';
   $('v').innerHTML=h;
@@ -339,11 +351,12 @@ function runExam(){
   $('fl').onclick=()=>{if(X.flag[q.id])delete X.flag[q.id];else X.flag[q.id]=1;keepX();runExam()};
   $('sub').onclick=confirmSub;
   document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{X.i=+b.dataset.j;keepX();runExam()});
-  clearInterval(tick);const up=()=>{const s=left(),el=$('tm');if(!el){clearInterval(tick);return}el.textContent=fmt(s);el.classList.toggle('low',s<600);if(s<=0){clearInterval(tick);finish()}};up();tick=setInterval(up,1000);
+  clearInterval(tick);if(X.prac){const el=$('tm');const u2=()=>{if(!$('tm')){clearInterval(tick);return}$('tm').textContent='đã '+Math.round((Date.now()-X.start)/60000)+' phút'};u2();tick=setInterval(u2,30000);window.scrollTo(0,0);return}
+  const up=()=>{const s=left(),el=$('tm');if(!el){clearInterval(tick);return}el.textContent=fmt(s);el.classList.toggle('low',s<600);if(s<=0){clearInterval(tick);finish()}};up();tick=setInterval(up,1000);
   window.scrollTo(0,0);
 }
 document.addEventListener('click',e=>{
-  const b=e.target.closest('.opt[data-g="X"]');if(!b||!X)return;
+  const b=e.target.closest('.opt[data-g="X"]');if(!b||!X||b.getAttribute('aria-disabled'))return;
   X.ans[b.dataset.q]=+b.dataset.k;keepX();runExam();
 });
 document.addEventListener('click',e=>{const m=e.target.closest('[data-x]');if(m&&!m.disabled)newExam(m.dataset.x,m.dataset.d)});
@@ -412,9 +425,39 @@ const REFS=[
 ['Udemy: Unofficial CCAR-F Practice Exams','6 đề full, có đề riêng về đáp án gây nhiễu.','https://www.udemy.com/course/ccar-f-cca-f-practice-exams-claude-certified-architect-unofficial/']]],
 ['Tiếng Việt',[
 ['cloudexam: bài giảng CCAR-F','30 bài theo 5 domain, có dẫn nguồn docs. Nguồn phụ, không chính thức.','https://anthropic.cloudexam.pro/kien-thuc/ccar-f/1-1-vong-lap-agent']]]];
+
+const NB_SRC=[
+['Tải file lên (Upload)','Exam guide CCAR-F (PDF tải từ Partner Academy)\nTài liệu khoá prep CCAR-F trên Partner Academy, nếu có (PDF, slide, hoặc chữ copy ra)'],
+['Bài viết của Anthropic (phủ cả 5 domain)','https://www.anthropic.com/research/building-effective-agents\nhttps://www.anthropic.com/engineering/multi-agent-research-system\nhttps://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them\nhttps://www.anthropic.com/engineering/writing-tools-for-agents\nhttps://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents\nhttps://www.anthropic.com/engineering/claude-code-best-practices'],
+['Agentic Architecture (27%)','https://code.claude.com/docs/en/agent-sdk/overview\nhttps://code.claude.com/docs/en/agent-sdk/agent-loop\nhttps://code.claude.com/docs/en/agent-sdk/subagents\nhttps://code.claude.com/docs/en/agent-sdk/hooks\nhttps://code.claude.com/docs/en/agent-sdk/permissions\nhttps://code.claude.com/docs/en/agent-sdk/sessions\nhttps://code.claude.com/docs/en/agent-sdk/mcp'],
+['Claude Code Configuration (20%)','https://code.claude.com/docs/en/how-claude-code-works\nhttps://code.claude.com/docs/en/features-overview\nhttps://code.claude.com/docs/en/claude-directory\nhttps://code.claude.com/docs/en/settings\nhttps://code.claude.com/docs/en/memory\nhttps://code.claude.com/docs/en/hooks-guide\nhttps://code.claude.com/docs/en/hooks\nhttps://code.claude.com/docs/en/sub-agents\nhttps://code.claude.com/docs/en/skills\nhttps://code.claude.com/docs/en/mcp\nhttps://code.claude.com/docs/en/headless\nhttps://code.claude.com/docs/en/cli'],
+['Tool Design, Prompt & Structured Output, Context','https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview\nhttps://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools\nhttps://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use\nhttps://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons\nhttps://platform.claude.com/docs/en/build-with-claude/structured-outputs\nhttps://platform.claude.com/docs/en/build-with-claude/batch-processing\nhttps://platform.claude.com/docs/en/build-with-claude/prompt-caching\nhttps://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview'],
+['SDK và Cookbook','https://github.com/anthropics/claude-agent-sdk-python\nhttps://platform.claude.com/cookbook/claude-agent-sdk-00-the-one-liner-research-agent'],
+['Custom instructions cho notebook','Ưu tiên exam guide CCAR-F. Nếu tài liệu hiện tại mâu thuẫn với exam guide (ví dụ tool tên Task hay Agent, tool_choice any/tool), nêu rõ mâu thuẫn và nói theo exam guide thì đáp án là gì. Luôn trích nguồn.']];
+const NB_TIPS=['MCP: vào modelcontextprotocol.io, nạp hai trang Architecture và Server concepts (copy link trên thanh địa chỉ).','Trang code.claude.com nạp lỗi hoặc dính chữ menu thì thêm .md vào cuối link, ví dụ …/settings.md.','Link báo không tồn tại thì tìm theo tên trang trong code.claude.com/docs/llms.txt.','Notebook phụ "CCAR-F – bài giảng VN": nạp 30 bài cloudexam, bắt đầu từ anthropic.cloudexam.pro/kien-thuc/ccar-f/1-1-vong-lap-agent.','Không nạp: dump hay bộ đề có đáp án (kể cả đề Copilot ra), cheatsheet của blog lạ, repo code và file .ipynb.'];
+const NB_PR=[
+['1. Hiểu một bài (dùng đầu tiên)','Giải thích [chủ đề] cho người mới, tiếng Việt, giữ thuật ngữ tiếng Anh.\nDùng một ví dụ đời thường để liên tưởng, rồi 5 ý phải nhớ, mỗi ý 1 dòng.'],
+['2. Ôn nhanh trước khi làm câu hỏi','[chủ đề]: 5 ý phải nhớ để làm đề CCAR-F, mỗi ý 1 dòng, kèm 1 hình ảnh liên tưởng.'],
+['3. Cheatsheet một domain','Cheatsheet 1 trang cho Domain [X]: bảng "Đề nói… → Chọn…" và 3 bẫy hay gặp.\nNgắn, dễ nhìn, có trích nguồn.'],
+['4. Phân biệt các thứ dễ nhầm','So sánh [A] và [B] bằng bảng ngắn: dùng khi nào, đặt ở đâu, có bảo đảm không.\nThêm một ví dụ đời thường cho mỗi bên.'],
+['5. Infographic (Studio)','Infographic cho [chủ đề]: sơ đồ các bước, nhánh rẽ, một ô "sai lầm hay gặp". Ít chữ.'],
+['6. Sơ đồ tư duy (Studio)','Bấm Mind Map trong Studio, mỗi domain làm một cái.'],
+['7. Audio nghe trên đường đi làm (Studio)','Tiếng Việt, khoảng 10 phút về Domain [X]. Dùng ví dụ đời thường,\ntập trung cách phân biệt các đáp án dễ nhầm.'],
+['8. Câu hỏi kiểu đề','5 câu trắc nghiệm kiểu CCAR-F về [chủ đề]: tình huống 80–120 từ tiếng Anh,\n4 đáp án dài ngang nhau, đáp án đúng không phải câu dài nhất.\nChưa đưa đáp án, chờ mình trả lời rồi giải thích bằng tiếng Việt.'],
+['9. Chữa câu sai','Câu này mình chọn [X], đáp án là [Y]: [dán câu hỏi].\nMình sai do thiếu kiến thức hay đọc sót? Nguyên tắc cần nhớ trong 1 câu, kèm 1 ví dụ dễ nhớ.'],
+['10. Flashcard (Studio)','Flashcard cho [chủ đề]: tên file, cờ lệnh, tên hook, giá trị stop_reason, kiểu tool_choice.\nMặt sau có thêm một mẹo nhớ ngắn.'],
+['11. Đọc trước 6 tình huống mẫu','Mỗi scenario trong exam guide CCAR-F: tóm tắt 3 dòng và 3 kiểu câu hỏi hay ra.'],
+['12. Tờ ôn ngày cuối (dùng ngày 29/12)','30 quy tắc quan trọng nhất để làm đề CCAR-F, mỗi quy tắc 1 dòng kèm 1 từ khoá dễ nhớ,\nxếp theo domain, đánh dấu quy tắc hay bị dùng làm bẫy.']];
+const cpBox=(t,txt,i)=>'<div class="cp"><button data-cp="'+i+'">Copy</button><b>'+esc(t)+'</b><pre id="cp'+i+'">'+esc(txt)+'</pre></div>';
 function refs(){
-  $('v').innerHTML='<h1>Nguồn ôn</h1><p class="mute">Các bộ đề bên ngoài chưa được kiểm chứng hết. Trước khi tin một bộ, thử che đề chỉ nhìn đáp án: đoán đúng nhiều là bộ đó lộ đáp án qua cách viết.</p>'+REFS.map(g=>'<div class="refg"><h2>'+g[0]+'</h2>'+g[1].map(r=>'<a class="ref" href="'+r[2]+'" target="_blank" rel="noopener"><b>'+esc(r[0])+'</b><span class="mute sm">'+esc(r[1])+'</span></a>').join('')+'</div>').join('');
+  $('v').innerHTML='<h1>Nguồn ôn</h1><p class="mute">Các bộ đề bên ngoài chưa được kiểm chứng hết. Trước khi tin một bộ, thử che đề chỉ nhìn đáp án: đoán đúng nhiều là bộ đó lộ đáp án qua cách viết.</p>'+REFS.map(g=>'<div class="refg"><h2>'+g[0]+'</h2>'+g[1].map(r=>'<a class="ref" href="'+r[2]+'" target="_blank" rel="noopener"><b>'+esc(r[0])+'</b><span class="mute sm">'+esc(r[1])+'</span></a>').join('')+'</div>').join('')
+  +'<div class="refg" id="notebook"><h2>Gemini Notebook: nguồn nạp</h2><p class="mute sm">Notebook chính "CCAR-F" chỉ chứa nguồn chính chủ (khoảng 40 nguồn, dưới giới hạn bản miễn phí). Mỗi khối link dán một lần, mỗi link một dòng.</p>'+NB_SRC.map((b,i)=>cpBox(b[0],b[1],'s'+i)).join('')+NB_TIPS.map(t=>'<p class="trap">'+esc(t)+'</p>').join('')+'</div>'
+  +'<div class="refg"><h2>Prompt cho Gemini Notebook</h2><p class="mute sm">Thay phần trong [ ]. Mỗi bài: 1 → 8 → 9. Trên đường đi làm nghe 7 hoặc lướt 10. Cuối mỗi domain chạy 3 và 6.</p>'+NB_PR.map((b,i)=>cpBox(b[0],b[1],'p'+i)).join('')+'</div>';
 }
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b)return;const pre=$('cp'+b.dataset.cp);const txt=pre.textContent;
+  const ok=()=>{b.textContent='Đã copy';setTimeout(()=>b.textContent='Copy',1500)};
+  const sel=()=>{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Đã chọn, bấm giữ để copy'};
+  try{navigator.clipboard.writeText(txt).then(ok,sel)}catch(err){sel()}});
 
 /* ---------- điều hướng ---------- */
 function route(){
