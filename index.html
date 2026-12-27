@@ -95,6 +95,16 @@ main{padding:22px 0 30px}
 .opt.no{border-color:var(--pink);background:var(--no)}
 .ex{font-size:15px;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--bg)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fl .sv{overflow-x:auto}.fl svg{width:100%;min-width:560px;height:auto;display:block}
+.fl rect{fill:var(--bg);stroke:var(--line);stroke-width:2;transition:stroke .25s,fill .25s}
+.fl g.on rect{stroke:#ff2e7e;stroke-width:3;fill:light-dark(#fff0f5,#3a1428)}
+.fl text{fill:var(--ink);font:600 14px Inter,sans-serif}.fl text.s{font:400 12px Inter,sans-serif;fill:var(--mute)}
+.fl path{fill:none;stroke:var(--line);stroke-width:2.5;marker-end:url(#fm);transition:stroke .25s}
+.fl path.on{stroke:#ff2e7e;stroke-width:3.5;marker-end:url(#fmp)}
+.fl text.lb{font:500 12px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.fl text.lb.on{fill:#ff2e7e;font-weight:600}
+.fl .cap{min-height:3.2em}.fl .cap b{font:700 17px "Space Grotesk",sans-serif;display:block;margin-top:10px}
+
 .dg{margin-top:22px;background:var(--panel);border-radius:14px;padding:16px}
 .dg h2{font-size:20px}
 #lp .sv{overflow-x:auto}#lp svg{width:100%;min-width:560px;height:auto;display:block}
@@ -164,6 +174,7 @@ function P(l,s,q,o,a,x){const n=PS.filter(z=>z.l===l).length;PS.push({id:'p'+l+'
 <script src="d9.js"></script>
 <script src="d10.js"></script>
 <script src="d11.js"></script>
+<script src="flows.js"></script>
 <script>
 {
 const DOM={1:['Agentic Architecture & Orchestration',27],2:['Tool Design & MCP Integration',18],3:['Claude Code Configuration & Workflows',20],4:['Prompt Engineering & Structured Output',20],5:['Context Management & Reliability',15]};
@@ -247,6 +258,33 @@ function home(){
 }
 
 /* ---------- trang bài học ---------- */
+const FW=190,FH=62,FX=i=>15+i*215,FY=i=>15+i*105;
+function flowHtml(id){const F=FLOWS[id];if(!F)return '';
+  const N={};F.n.forEach(n=>N[n[0]]={x:FX(n[3]),y:FY(n[4]),n});
+  const rows=Math.max(...F.n.map(n=>n[4]))+1,H=FY(rows)-15+12;
+  const has=(a,b)=>F.e.some(e=>e[1]===a&&e[2]===b);
+  let edges='',labels='';
+  F.e.forEach(e=>{const A=N[e[1]],B=N[e[2]];const ax=A.x+FW/2,ay=A.y+FH/2,bx=B.x+FW/2,by=B.y+FH/2;let dx=bx-ax,dy=by-ay;const L=Math.hypot(dx,dy)||1;const ux=dx/L,uy=dy/L;
+    const cut=(u,v)=>Math.min(Math.abs(u)>1e-6?(FW/2+4)/Math.abs(u):1e9,Math.abs(v)>1e-6?(FH/2+4)/Math.abs(v):1e9);
+    const t=cut(ux,uy);let off=has(e[2],e[1])?9:0;const px=-uy*off,py=ux*off;
+    const x1=ax+ux*t+px,y1=ay+uy*t+py,x2=bx-ux*(t+4)+px,y2=by-uy*(t+4)+py;
+    edges+='<path id="fe-'+e[0]+'" d="M'+x1.toFixed(1)+' '+y1.toFixed(1)+'L'+x2.toFixed(1)+' '+y2.toFixed(1)+'"/>';
+    const seg=Math.hypot(x2-x1,y2-y1);
+    if(e[3]&&seg>=70){const qx=-uy,qy=ux,mx=(x1+x2)/2+qx*(off?14:10),my=(y1+y2)/2+qy*(off?14:10)+4;const an=qx>0.3?'start':qx<-0.3?'end':'middle';labels+='<text class="lb" id="fl-'+e[0]+'" x="'+mx.toFixed(1)+'" y="'+my.toFixed(1)+'" text-anchor="'+an+'">'+esc(e[3])+'</text>'}});
+  const nodes=F.n.map(n=>{const p=N[n[0]];const sub=n[2];return '<g id="fn-'+n[0]+'"><rect x="'+p.x+'" y="'+p.y+'" width="'+FW+'" height="'+FH+'" rx="12"/><text x="'+(p.x+14)+'" y="'+(p.y+(sub?26:37))+'">'+esc(n[1])+'</text>'+(sub?'<text class="s" x="'+(p.x+14)+'" y="'+(p.y+45)+'">'+esc(sub)+'</text>':'')+'</g>'}).join('');
+  return '<div class="dg fl" id="fl"><h2>Xem cơ chế chạy từng bước</h2><p class="mute sm">Bấm Bước tiếp hoặc Tự chạy. Trên điện thoại vuốt ngang để xem hết sơ đồ.</p><div class="sv"><svg viewBox="0 0 650 '+H+'" role="img" aria-label="Sơ đồ bài '+id+'"><defs><marker id="fm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--line);stroke:none;marker-end:none"/></marker><marker id="fmp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:#ff2e7e;stroke:none;marker-end:none"/></marker></defs>'+edges+nodes+labels+'</svg></div><div class="row" style="margin-top:10px"><button class="pri" id="fln">Bước tiếp</button><button id="fla">Tự chạy</button><button id="flr">Làm lại</button><span class="mute" id="flc" style="margin-left:auto"></span></div><div class="cap"><b id="flt"></b><span id="flx"></span></div></div>';
+}
+let flI=-1,flT=null,flId=null;
+function flShow(){const F=FLOWS[flId],r=$('fl');if(!F||!r)return;r.querySelectorAll('g,path,.lb').forEach(e=>e.classList.remove('on'));
+  if(flI<0){$('flt').textContent='Sẵn sàng';$('flx').textContent='Bấm Bước tiếp để bắt đầu.';$('flc').textContent='0/'+F.s.length;return}
+  const st=F.s[flI];st[2].forEach(k=>{['fn-','fe-','fl-'].forEach(p=>{const el=document.getElementById(p+k);if(el)el.classList.add('on')})});
+  $('flt').textContent=st[0];$('flx').textContent=st[1];$('flc').textContent=(flI+1)+'/'+F.s.length}
+function flStop(){clearInterval(flT);flT=null;const b=$('fla');if(b)b.textContent='Tự chạy'}
+function flNext(){flI=flI>=FLOWS[flId].s.length-1?-1:flI+1;flShow()}
+function initFlow(id){flStop();flId=id;flI=-1;if(!$('fl'))return;flShow();
+  $('fln').onclick=()=>{flStop();flNext()};$('flr').onclick=()=>{flStop();flI=-1;flShow()};
+  $('fla').onclick=()=>{if(flT){flStop();return}$('fla').textContent='Dừng';if(flI>=FLOWS[flId].s.length-1)flI=-1;flNext();flT=setInterval(()=>{if(!$('fl')||flI>=FLOWS[flId].s.length-1){flStop();return}flNext()},3200)}}
+
 const DIAG={
 '1.1':'<div class="dg" id="lp"><h2>Xem vòng lặp chạy từng bước</h2><p class="mute sm">Trên điện thoại vuốt ngang để xem hết sơ đồ. Agent chăm sóc khách tra đơn hàng. Bấm Bước tiếp để thấy app gửi lịch sử, Claude trả stop_reason, app quyết định chạy tool hay dừng. Dữ liệu là ví dụ.</p><div class="sv"><svg viewBox="0 0 640 345" role="img" aria-label="Sơ đồ vòng lặp agent"><defs><marker id="lm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--line)"/></marker><marker id="lmp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:#ff2e7e"/></marker></defs><g id="n-user"><rect x="20" y="14" width="190" height="56" rx="12"/><text x="38" y="40">Khách hàng</text><text class="s" x="38" y="58">hỏi và nhận trả lời</text></g><g id="n-app"><rect x="20" y="128" width="230" height="92" rx="12"/><text x="38" y="156">App của bạn</text><text class="s" x="38" y="176">giữ lịch sử, chạy vòng lặp,</text><text class="s" x="38" y="194">đọc stop_reason</text></g><g id="n-claude"><rect x="400" y="128" width="220" height="92" rx="12"/><text x="418" y="156">Claude</text><text class="s" x="418" y="176">Messages API</text><text class="s" x="418" y="194">không nhớ gì giữa 2 request</text></g><g id="n-tool"><rect x="230" y="268" width="230" height="64" rx="12"/><text x="248" y="294">Tool</text><text class="s" x="248" y="314">lookup_order, track_shipment</text></g><path class="a" id="a-ua" d="M80 72L80 124"/><text class="lb" id="l-ua" x="20" y="102">hỏi</text><path class="a" id="a-au" d="M150 126L150 74"/><text class="lb" id="l-au" x="158" y="102">end_turn: trả lời</text><path class="a" id="a-ac" d="M252 158L396 158"/><text class="lb" id="l-ac" x="262" y="148">gửi toàn bộ lịch sử</text><path class="a" id="a-ca" d="M398 192L254 192"/><text class="lb" id="l-ca" x="282" y="212">stop_reason</text><path class="a" id="a-at" d="M150 222L240 266"/><text class="lb" id="l-at" x="30" y="252">tool_use: chạy tool</text><path class="a" id="a-ta" d="M320 266L230 222"/><text class="lb" id="l-ta" x="296" y="246">tool_result</text></svg></div><div class="row" style="margin-top:10px"><button class="pri" id="lpn">Bước tiếp</button><button id="lpa">Tự chạy</button><button id="lpr">Làm lại</button><span class="mute" id="lpc" style="margin-left:auto"></span></div><p id="lpt"></p><p id="lpx" style="margin:0"></p><div class="hist" id="lph"></div></div>',
 '1.2':'<div class="dg hub"><h2>Hub-and-spoke: mọi đường đi qua coordinator</h2><svg viewBox="0 0 400 300" role="img" aria-label="Coordinator ở giữa, ba subagent xung quanh"><g fill="none" stroke-width="3"><path d="M200 150L80 60M200 150L320 60M200 150L200 255" stroke="var(--line)"/><path d="M110 70L290 70" stroke="#ff2e7e" stroke-dasharray="6 6"/></g><text x="150" y="92" class="s" style="fill:#ff2e7e">không gọi trực tiếp</text><g><rect x="105" y="120" width="190" height="60" rx="12" fill="#ff2e7e"/><text x="200" y="146" text-anchor="middle" style="fill:#fff">Coordinator</text><text x="200" y="166" text-anchor="middle" class="s" style="fill:#fff">định tuyến, xử lý lỗi</text></g><g><rect x="20" y="30" width="120" height="50" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/><text x="80" y="54" text-anchor="middle">Tìm kiếm</text><text x="80" y="71" text-anchor="middle" class="s">context riêng</text></g><g><rect x="260" y="30" width="120" height="50" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/><text x="320" y="54" text-anchor="middle">Phân tích</text><text x="320" y="71" text-anchor="middle" class="s">context riêng</text></g><g><rect x="140" y="230" width="120" height="50" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/><text x="200" y="254" text-anchor="middle">Tổng hợp</text><text x="200" y="271" text-anchor="middle" class="s">nhận dữ liệu được truyền</text></g></svg></div>',
@@ -289,7 +327,7 @@ function lesson(id){
   const ix=LS.indexOf(l),pv=LS[ix-1],nx=LS[ix+1];
   const LV={d:0,v:1,k:2};const ts=TS.filter(t=>t.l===id).sort((a,b)=>LV[a.lv]-LV[b.lv]),ps=PS.filter(p=>p.l===id);
   let h='<p class="mute sm"><a href="#home">← Tất cả bài</a> · Domain '+l.d+' · '+DOM[l.d][1]+'%</p><h1>'+l.id+' · '+esc(l.t)+'</h1><p class="mute"><i>'+esc(l.en)+'</i></p>';
-  if(DIAG[id])h+=DIAG[id];
+  if(id==='1.1')h+=DIAG[id];else{h+=flowHtml(id);if(['2.3','3.1','4.5','5.2'].includes(id)&&DIAG[id])h+=DIAG[id]}
   h+='<div class="sec"><h2>Ý chính</h2><ul class="kp">'+l.k.map(k=>'<li>'+esc(k)+'</li>').join('')+'</ul></div>';
   h+='<div class="sec"><h2>Đề nói thế này thì chọn thế kia</h2><div class="rules">'+l.r.map(r=>'<div class="rule"><span>'+esc(r[0])+'</span>'+AR+'<span>'+esc(r[1])+'</span></div>').join('')+'</div></div>';
   h+='<div class="sec"><h2>Bẫy hay gặp trong đáp án sai</h2>'+l.tr.map(t=>'<p class="trap">'+esc(t)+'</p>').join('')+'</div>';
@@ -297,7 +335,7 @@ function lesson(id){
   h+='<div class="sec"><h2>Luyện kiểu đề thật</h2><p class="mute sm">Câu dài như đề thi, bằng tiếng Anh. Bấm giờ khoảng 2 phút mỗi câu.</p>'+ps.map((q,i)=>qBlock(q,i+1,SC[q.s])).join('')+'</div>';
   h+='<div class="sec row"><button class="pri" id="mark">'+(S.done[id]?'Đã học xong ✓':'Đánh dấu đã học xong')+'</button>'+(pv?'<a href="#l-'+pv.id.replace('.','-')+'"><button>← '+pv.id+'</button></a>':'')+(nx?'<a href="#l-'+nx.id.replace('.','-')+'"><button>'+nx.id+' →</button></a>':'')+'</div>';
   $('v').innerHTML=h;
-  if(id==='1.1')initLoop();
+  if(id==='1.1')initLoop();else initFlow(id);
   $('mark').onclick=()=>{if(S.done[id])delete S.done[id];else S.done[id]=1;save();$('mark').textContent=S.done[id]?'Đã học xong ✓':'Đánh dấu đã học xong'};
 }
 function qBlock(q,n,tag){const pick=lAns[q.id];const rev=pick!==undefined;
