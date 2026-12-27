@@ -393,9 +393,9 @@ function runExam(){
   $('fl').onclick=()=>{if(X.flag[q.id])delete X.flag[q.id];else X.flag[q.id]=1;keepX();runExam()};
   $('sub').onclick=confirmSub;
   document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{X.i=+b.dataset.j;keepX();runExam()});
-  clearInterval(tick);if(X.prac){const el=$('tm');const u2=()=>{if(!$('tm')){clearInterval(tick);return}$('tm').textContent='đã '+Math.round((Date.now()-X.start)/60000)+' phút'};u2();tick=setInterval(u2,30000);window.scrollTo(0,0);return}
+  clearInterval(tick);if(X.prac){const el=$('tm');const u2=()=>{if(!$('tm')){clearInterval(tick);return}$('tm').textContent='đã '+Math.round((Date.now()-X.start)/60000)+' phút'};u2();tick=setInterval(u2,30000);toTop();return}
   const up=()=>{const s=left(),el=$('tm');if(!el){clearInterval(tick);return}el.textContent=fmt(s);el.classList.toggle('low',s<600);if(s<=0){clearInterval(tick);finish()}};up();tick=setInterval(up,1000);
-  window.scrollTo(0,0);
+  toTop();
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('.opt[data-g="X"]');if(!b||!X||b.getAttribute('aria-disabled'))return;
@@ -502,6 +502,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!
   try{navigator.clipboard.writeText(txt).then(ok,sel)}catch(err){sel()}});
 
 /* ---------- điều hướng ---------- */
+function toTop(){try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}
+  const go=()=>{try{document.querySelector('.top').scrollIntoView({block:'start'})}catch(e){}window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0};
+  go();requestAnimationFrame(go);setTimeout(go,60)}
 function route(){
   const h=location.hash.slice(1)||'home';
   const tab=h.startsWith('l-')?'home':h.startsWith('kq-')?'hist':h;
@@ -512,7 +515,7 @@ function route(){
   else if(h==='refs')refs();
   else if(h.startsWith('kq-'))result(h.slice(3),false);
   else home();
-  if(!(h==='exam'&&X))window.scrollTo(0,0);
+  if(!(h==='exam'&&X))toTop();
 }
 addEventListener('hashchange',route);
 route();
