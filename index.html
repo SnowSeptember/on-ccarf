@@ -28,6 +28,7 @@ button.pri{background:var(--pink);border-color:var(--pink);color:#fff}
 .mute{color:var(--mute)}.sm{font-size:14px}
 .card{background:var(--panel);border-radius:14px;padding:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.vx p{margin:8px 0}.vx ul{margin:4px 0 8px;padding-left:20px}.vx li{margin:4px 0}details.en{margin-top:6px;color:var(--mute)}details.en summary{cursor:pointer;font-weight:600}
 .vn{background:#fff4f8;border-left:4px solid var(--pink);padding:8px 10px;border-radius:8px;margin-top:8px}
 </style>
 </head>
@@ -231,7 +232,7 @@ function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}
 
 /* ---------- trộn đáp án cố định theo id ---------- */
 function perm(id,n){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-function fixX(q){const p=perm(q.id,q.o.length);return esc(q.x).replace(/(?<![\p{L}\p{N}_&#])([A-D])(?![\p{L}\p{N}_])/gu,(m,c)=>{const k='ABCD'.indexOf(c);const pos=p.indexOf(k);return pos<0?m:'ABCD'[pos]})+(q.v?'<div class="vn"><b>Nhớ nhanh:</b> '+q.v+'</div>':'')}
+function fixX(q){const p=perm(q.id,q.o.length);const e=esc(q.x).replace(/(?<![\p{L}\p{N}_&#])([A-D])(?![\p{L}\p{N}_])/gu,(m,c)=>{const k='ABCD'.indexOf(c);const pos=p.indexOf(k);return pos<0?m:'ABCD'[pos]});if(!q.vx)return e;return '<div class="vn"><b>Nhớ nhanh:</b> '+q.v+'</div><div class="vx"><p>'+q.vx[0]+'</p><p><b>Vì sao các phương án khác sai:</b></p><ul>'+q.vx[1].map(t=>'<li>'+t+'</li>').join('')+'</ul></div><details class="en"><summary>Giải thích gốc tiếng Anh</summary>'+e+'</details>'}
 function optsHtml(q,pick,reveal,grp){
   const p=perm(q.id,q.o.length);
   return p.map((k,pos)=>{let c='opt';if(reveal){if(k===q.a)c+=' ok';else if(k===pick)c+=' no'}else if(k===pick)c+=' sel';
@@ -433,6 +434,8 @@ function result(id,onlyWrong){
   $('tg').onclick=()=>result(id,!onlyWrong);
   requestAnimationFrame(()=>document.querySelectorAll('.trk i').forEach(i=>i.style.width=i.dataset.w+'%'));
 }
+function b64e(s){const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(r)}
+function b64d(s){const r=atob(s);const b=new Uint8Array(r.length);for(let i=0;i<r.length;i++)b[i]=r.charCodeAt(i);return new TextDecoder().decode(b)}
 function hist(){
   let h='<h1>Lịch sử làm bài</h1>';
   if(!S.hist.length)h+='<div class="card"><p>Chưa có bài thi nào. Làm một đề trộn 20 câu để có điểm mốc đầu tiên.</p><a href="#exam"><button class="pri">Sang mục Thi</button></a></div>';
@@ -441,8 +444,11 @@ function hist(){
     if(full.length>1)h+='<div class="card"><h3>Điểm các đề full</h3><div class="bars">'+full.map(x=>'<div class="bar"><span>'+new Date(x.ts).toLocaleDateString('vi-VN')+'</span><span style="text-align:end">'+x.pct+'%</span><div class="trk"><i class="'+(x.pct>=72?'':'k')+'" data-w="'+x.pct+'"></i></div></div>').join('')+'</div></div>';
     h+=S.hist.map(x=>'<a class="hi" href="#kq-'+x.id+'"><b>'+esc(x.title)+'</b><span class="pill '+(x.pct>=72?'p':'f')+'">'+x.pct+'%</span><span class="mute sm">'+new Date(x.ts).toLocaleString('vi-VN')+' · '+x.c+'/'+x.n+' câu</span><span class="mute sm">'+Object.entries(x.dom).map(([d,v])=>'D'+d+' '+v[0]+'/'+v[1]).join(' · ')+'</span></a>').join('');
   }
+  h+='<div class="card"><h3>Chuyển kết quả sang máy khác</h3><p class="mute sm">Bản mở trên GitHub chỉ lưu trong trình duyệt của từng máy. Bấm "Sao chép mã" ở máy này, gửi mã qua Zalo hoặc ghi chú, rồi dán vào ô bên dưới ở máy kia và bấm "Nhập". Kết quả hai máy được gộp lại, không mất bài nào.</p><button class="pri" id="bkC">Sao chép mã</button> <span class="mute sm" id="bkM"></span><textarea id="bkT" rows="3" style="width:100%;margin-top:10px;font:12px monospace;border-radius:10px;border:1px solid #bcd;padding:8px" placeholder="Dán mã sao lưu vào đây"></textarea><button id="bkI">Nhập</button></div>';
   h+='<p class="mute sm sec">Lịch sử được lưu theo tài khoản Claude của bạn khi mở trong Claude, nên xem được trên cả máy tính và điện thoại. Bản PWA tự cài thì lưu trong trình duyệt của máy đó.</p>';
   $('v').innerHTML=h;
+  $('bkC').onclick=async()=>{const code='CCARF1:'+b64e(JSON.stringify({done:S.done,wrong:S.wrong,hist:S.hist.slice(0,40),ts:S.ts}));let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch(e){}if(!ok){$('bkT').value=code;$('bkT').select();try{ok=document.execCommand('copy')}catch(e){}}$('bkM').textContent=ok?'Đã chép mã ('+S.hist.length+' bài).':'Mã đã hiện trong ô, chép thủ công nhé.'};
+  $('bkI').onclick=()=>{const t=$('bkT').value.trim();try{if(!t.startsWith('CCARF1:'))throw 0;const r=JSON.parse(b64d(t.slice(7)));const n=S.hist.length;merge(r);save();hist();$('bkM').textContent='Đã nhập, thêm '+(S.hist.length-n)+' bài.'}catch(e){$('bkM').textContent='Mã không hợp lệ.'}};
   requestAnimationFrame(()=>document.querySelectorAll('.trk i').forEach(i=>i.style.width=i.dataset.w+'%'));
 }
 
