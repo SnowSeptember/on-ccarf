@@ -28,6 +28,7 @@ button.pri{background:var(--pink);border-color:var(--pink);color:#fff}
 .mute{color:var(--mute)}.sm{font-size:14px}
 .card{background:var(--panel);border-radius:14px;padding:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.vn{background:#fff4f8;border-left:4px solid var(--pink);padding:8px 10px;border-radius:8px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -174,6 +175,7 @@ function P(l,s,q,o,a,x){const n=PS.filter(z=>z.l===l).length;PS.push({id:'p'+l+'
 <script src="d9.js"></script>
 <script src="d10.js"></script>
 <script src="d11.js"></script>
+<script src="d12.js"></script>
 <script src="flows.js"></script>
 <script>
 {
@@ -229,7 +231,7 @@ function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}
 
 /* ---------- trộn đáp án cố định theo id ---------- */
 function perm(id,n){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-function fixX(q){const p=perm(q.id,q.o.length);return esc(q.x).replace(/(?<![\p{L}\p{N}_&#])([A-D])(?![\p{L}\p{N}_])/gu,(m,c)=>{const k='ABCD'.indexOf(c);const pos=p.indexOf(k);return pos<0?m:'ABCD'[pos]})}
+function fixX(q){const p=perm(q.id,q.o.length);return esc(q.x).replace(/(?<![\p{L}\p{N}_&#])([A-D])(?![\p{L}\p{N}_])/gu,(m,c)=>{const k='ABCD'.indexOf(c);const pos=p.indexOf(k);return pos<0?m:'ABCD'[pos]})+(q.v?'<div class="vn"><b>Nhớ nhanh:</b> '+q.v+'</div>':'')}
 function optsHtml(q,pick,reveal,grp){
   const p=perm(q.id,q.o.length);
   return p.map((k,pos)=>{let c='opt';if(reveal){if(k===q.a)c+=' ok';else if(k===pick)c+=' no'}else if(k===pick)c+=' sel';
@@ -339,8 +341,8 @@ function lesson(id){
   $('mark').onclick=()=>{if(S.done[id])delete S.done[id];else S.done[id]=1;save();$('mark').textContent=S.done[id]?'Đã học xong ✓':'Đánh dấu đã học xong'};
 }
 function qBlock(q,n,tag){const pick=lAns[q.id];const rev=pick!==undefined;
-  if(q.h)tag='Câu khó · '+tag;if(q.lv)tag={d:'Lý thuyết dễ',v:'Lý thuyết vừa',k:'Lý thuyết khó'}[q.lv];
-  return '<div class="q" id="b-'+q.id+'">'+(tag?'<div class="tag'+(q.h||q.lv==='k'?' hard':'')+'">'+esc(tag)+'</div>':'')+'<p class="st">'+n+'. '+esc(q.q)+'</p>'+optsHtml(q,pick,rev,'L')+(rev?'<div class="ex">'+(pick===q.a?'<b>Đúng.</b> ':'<b>Chưa đúng.</b> ')+(q.l&&q.s?fixX(q):esc(q.x))+'</div>':'')+'</div>'}
+  if(q.h)tag='Câu khó · '+tag;if(q.off)tag='Đề mẫu chính thức · '+tag;if(q.lv)tag={d:'Lý thuyết dễ',v:'Lý thuyết vừa',k:'Lý thuyết khó'}[q.lv];
+  return '<div class="q" id="b-'+q.id+'">'+(tag?'<div class="tag'+(q.h||q.off||q.lv==='k'?' hard':'')+'">'+esc(tag)+'</div>':'')+'<p class="st">'+n+'. '+esc(q.q)+'</p>'+optsHtml(q,pick,rev,'L')+(rev?'<div class="ex">'+(pick===q.a?'<b>Đúng.</b> ':'<b>Chưa đúng.</b> ')+(q.l&&q.s?fixX(q):esc(q.x))+'</div>':'')+'</div>'}
 document.addEventListener('click',e=>{
   const b=e.target.closest('.opt[data-g="L"]');if(!b||b.getAttribute('aria-disabled'))return;
   const q=byId[b.dataset.q],k=+b.dataset.k;lAns[q.id]=k;
@@ -359,6 +361,7 @@ function newExam(mode,d){
   let qs,title,min;const seed='s'+Date.now();
   const prac=MODE==='prac';
   if(mode==='full'){const W={1:16,2:11,3:12,4:12,5:9},pick=[];Object.entries(W).forEach(([d,n])=>pick.push(...shuffle(PS.filter(p=>p.d==d),seed+d).slice(0,n)));const g={};pick.forEach(p=>(g[p.s]=g[p.s]||[]).push(p.id));qs=shuffle(Object.keys(g),seed).flatMap(s=>shuffle(g[s],seed+s));title='Đề full '+qs.length+' câu';min=120}
+  else if(mode==='off'){qs=shuffle(PS.filter(p=>p.off).map(p=>p.id),seed);title='12 câu mẫu chính thức';min=24}
   else if(mode==='hard'){qs=shuffle(PS.filter(p=>p.h).map(p=>p.id),seed);title='Bộ câu khó ('+qs.length+' câu)';min=Math.ceil(qs.length*2.5)}
   else if(mode==='mini'){qs=shuffle(PS.map(p=>p.id),seed).slice(0,20);title='Đề trộn 20 câu';min=40}
   else if(mode==='dom'){qs=shuffle(PS.filter(p=>p.d==d).map(p=>p.id),seed);if(!prac)qs=qs.slice(0,25);title='Domain '+d+' ('+qs.length+' câu)';min=qs.length*2}
@@ -370,6 +373,7 @@ function examMenu(){
   const nw=Object.keys(S.wrong).filter(i=>byId[i]).length;
   let h='<h1>Thi thử</h1><div class="seg" role="radiogroup" aria-label="Chế độ"><button id="m-exam" class="'+(MODE==='exam'?'on':'')+'" role="radio" aria-checked="'+(MODE==='exam')+'">Chế độ thi</button><button id="m-prac" class="'+(MODE==='prac'?'on':'')+'" role="radio" aria-checked="'+(MODE==='prac')+'">Chế độ luyện</button></div><p class="mute">'+(MODE==='exam'?'Bấm giờ, làm xong cả đề mới xem đáp án, như phòng thi thật. Đỗ khoảng 72% (thang 720/1000 là thang quy đổi, con số ở đây chỉ để ước lượng).':'Chọn đáp án là biết đúng sai và đọc giải thích ngay, không giới hạn thời gian. Hợp để học.')+'</p><div class="grid2">';
   h+='<div class="card"><h3>Đề full</h3><p class="mute sm">60 câu rút ngẫu nhiên theo đúng tỉ trọng 5 domain, xếp theo cụm tình huống. Mỗi lần là một đề khác.</p><button class="pri" data-x="full">Bắt đầu</button></div>';
+  h+='<div class="card"><h3>12 câu mẫu chính thức</h3><p class="mute sm">Lấy từ Exam Guide v1.2 của Anthropic, đúng văn phong đề thật. Đáp án được xáo, có dòng Nhớ nhanh tiếng Việt. 24 phút.</p><button class="pri" data-x="off">Bắt đầu</button></div>';
   h+='<div class="card"><h3>Bộ câu khó</h3><p class="mute sm">'+PS.filter(p=>p.h).length+' câu dài, hai đáp án đều hợp lý, sát độ khó đề thật. 2,5 phút mỗi câu.</p><button class="pri" data-x="hard">Bắt đầu</button></div>';
   h+='<div class="card"><h3>Đề trộn</h3><p class="mute sm">20 câu ngẫu nhiên, 40 phút. Hợp làm buổi sáng trong ODC.</p><button data-x="mini">Bắt đầu</button></div>';
   h+='<div class="card"><h3>Ôn sổ lỗi</h3><p class="mute sm">'+nw+' câu từng làm sai. Làm đúng thì tự gỡ khỏi sổ.</p><button data-x="wrong"'+(nw?'':' disabled')+'>Bắt đầu</button></div></div>';
